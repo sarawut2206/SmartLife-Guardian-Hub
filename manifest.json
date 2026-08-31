@@ -1,0 +1,20 @@
+{
+  "name": "SmartLife Guardian Hub",
+  "short_name": "Guardian Hub",
+  "description": "ระบบดูแลผู้สูงอายุอัจฉริยะ — ตรวจจับการล้ม เตือนกินยา แจ้งเตือนครอบครัวทันที",
+  "lang": "th",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7fb",
+  "theme_color": "#16386e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "แอปครอบครัว", "url": "app.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Care Dashboard", "url": "dashboard.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

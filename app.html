@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SmartLife Guardian — แอปครอบครัว</title>
+<meta name="theme-color" content="#16386e">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { max-width: 520px; margin: 0 auto; background: var(--bg); padding-bottom: 86px; }
+
+  /* top bar */
+  .topbar {
+    background: linear-gradient(135deg, var(--navy), #1d4a8f);
+    color: #fff; padding: 18px 20px 46px;
+    border-radius: 0 0 28px 28px;
+  }
+  .topbar-row { display: flex; align-items: center; gap: 12px; }
+  .topbar img { height: 40px; width: 40px; border-radius: 10px; background: #fff; padding: 3px; }
+  .topbar .who { flex: 1; }
+  .topbar .who b { font-size: 1.05rem; display: block; }
+  .topbar .who span { font-size: .8rem; color: #bcd0ec; }
+  .topbar .home-link { color: #bcd0ec; font-size: .8rem; }
+
+  .page { padding: 0 16px; margin-top: -28px; display: none; }
+  .page.active { display: block; animation: fadein .25s; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* status hero card */
+  .status-card { padding: 22px; text-align: center; margin-bottom: 14px; }
+  .status-emoji { font-size: 3rem; line-height: 1; }
+  .status-card h2 { margin: 8px 0 2px; font-size: 1.35rem; }
+  .status-card .sub { color: var(--ink-soft); font-size: .88rem; }
+  .status-ok h2 { color: var(--green); }
+  .status-warn h2 { color: #c07f10; }
+  .status-alert h2 { color: var(--red); }
+  .status-alert { border: 2px solid var(--red); animation: alertflash 1s infinite alternate; }
+  @keyframes alertflash { from { box-shadow: var(--shadow); } to { box-shadow: 0 0 0 6px rgba(224,69,58,.15); } }
+
+  /* SOS */
+  .sos-btn {
+    width: 100%; background: linear-gradient(135deg, #e0453a, #c22b20); color: #fff;
+    border-radius: var(--radius); padding: 18px; font-size: 1.25rem; font-weight: 800;
+    letter-spacing: 1px; box-shadow: 0 6px 20px rgba(224,69,58,.4);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-bottom: 14px; transition: transform .1s;
+  }
+  .sos-btn:active { transform: scale(.97); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .stat { padding: 16px; }
+  .stat .lbl { font-size: .8rem; color: var(--ink-soft); display: flex; gap: 6px; align-items: center; }
+  .stat .val { font-size: 1.45rem; font-weight: 700; color: var(--navy); margin-top: 4px; }
+  .stat .val small { font-size: .8rem; font-weight: 500; color: var(--ink-soft); }
+
+  .section-title { font-weight: 700; color: var(--navy); margin: 20px 4px 10px; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
+  .section-title .mini { font-size: .78rem; font-weight: 500; color: var(--blue); }
+
+  /* activity feed */
+  .feed { display: grid; gap: 10px; }
+  .feed-item { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; }
+  .feed-item .fi-ico { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+  .feed-item .fi-body { flex: 1; }
+  .feed-item .fi-body b { font-size: .92rem; display: block; }
+  .feed-item .fi-body span { font-size: .8rem; color: var(--ink-soft); }
+  .feed-item .fi-time { font-size: .75rem; color: var(--ink-soft); white-space: nowrap; }
+
+  /* medications */
+  .med-group { margin-bottom: 16px; }
+  .med-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 8px; }
+  .med-item .med-ico { font-size: 1.5rem; }
+  .med-item .med-body { flex: 1; }
+  .med-item .med-body b { display: block; font-size: .95rem; }
+  .med-item .med-body span { font-size: .78rem; color: var(--ink-soft); }
+  .med-check {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid #c3cedb;
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    transition: all .15s; flex-shrink: 0; background: #fff; color: transparent;
+  }
+  .med-item.done .med-check { background: var(--green); border-color: var(--green); color: #fff; }
+  .med-item.done .med-body b { text-decoration: line-through; color: var(--ink-soft); }
+  .med-del { color: #c3cedb; font-size: 1.1rem; padding: 4px; }
+  .med-del:hover { color: var(--red); }
+
+  .add-form { padding: 16px; display: grid; gap: 10px; }
+  .add-form input, .add-form select {
+    width: 100%; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 12px;
+    background: #fff; outline: none;
+  }
+  .add-form input:focus, .add-form select:focus { border-color: var(--blue); }
+
+  /* report */
+  .chart-card { padding: 18px; margin-bottom: 14px; }
+  .chart-card h3 { font-size: .95rem; color: var(--navy); margin-bottom: 10px; }
+  canvas { width: 100%; height: auto; }
+  .report-summary { display: grid; gap: 10px; }
+  .rs-row { display: flex; align-items: center; gap: 12px; padding: 13px 16px; }
+  .rs-row .rs-lbl { flex: 1; font-size: .9rem; }
+  .rs-row b { color: var(--navy); }
+
+  /* settings */
+  .set-group { padding: 6px 16px; margin-bottom: 14px; }
+  .set-row { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .set-row:last-child { border-bottom: none; }
+  .set-row label { flex: 1; font-size: .92rem; }
+  .set-row input { padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; width: 170px; outline: none; }
+  .set-row input:focus { border-color: var(--blue); }
+
+  /* bottom nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 520px; background: #fff;
+    border-top: 1px solid var(--line); display: flex;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    z-index: 40;
+  }
+  .bottom-nav button {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: .68rem; color: var(--ink-soft); padding: 6px 0; border-radius: 12px;
+  }
+  .bottom-nav button .nico { font-size: 1.35rem; }
+  .bottom-nav button.active { color: var(--blue); font-weight: 600; }
+  .bottom-nav button .nbadge {
+    position: absolute; margin-left: 26px; margin-top: -2px;
+    background: var(--red); color: #fff; font-size: .62rem; font-weight: 700;
+    min-width: 16px; height: 16px; border-radius: 8px; display: none;
+    align-items: center; justify-content: center; padding: 0 4px;
+  }
+
+  /* toast + modal */
+  #toast {
+    position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: #fff; padding: 11px 22px; border-radius: 999px;
+    font-size: .88rem; box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none;
+    transition: opacity .25s; z-index: 60; white-space: nowrap; max-width: 92vw;
+  }
+  #toast.show { opacity: 1; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(14,37,71,.55); z-index: 70;
+    display: none; align-items: center; justify-content: center; padding: 24px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal { background: #fff; border-radius: 20px; padding: 26px; max-width: 380px; width: 100%; text-align: center; }
+  .modal .m-emoji { font-size: 3rem; }
+  .modal h3 { color: var(--navy); margin: 8px 0 6px; }
+  .modal p { font-size: .9rem; color: var(--ink-soft); margin-bottom: 18px; }
+  .modal .m-actions { display: grid; gap: 10px; }
+
+  .demo-note {
+    font-size: .75rem; color: var(--ink-soft); text-align: center;
+    margin: 18px 0 8px; padding: 0 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-row">
+    <img src="icons/icon-192.png" alt="logo">
+    <div class="who">
+      <b id="greeting">สวัสดี 👋</b>
+      <span>กำลังดูแล: <span id="elderName">คุณพ่อสมชาย</span></span>
+    </div>
+    <a class="home-link" href="index.html">หน้าเว็บ ↗</a>
+  </div>
+</div>
+
+<!-- ================= หน้าหลัก ================= -->
+<div class="page active" id="page-home">
+  <div class="card status-card status-ok" id="statusCard">
+    <div class="status-emoji" id="statusEmoji">💚</div>
+    <h2 id="statusText">ทุกอย่างปกติ</h2>
+    <div class="sub" id="statusSub">ตรวจพบการเคลื่อนไหวล่าสุดเมื่อสักครู่</div>
+  </div>
+
+  <button class="sos-btn" id="sosBtn">🆘 ฉุกเฉิน — กดเพื่อขอความช่วยเหลือ</button>
+
+  <div class="grid2">
+    <div class="card stat"><div class="lbl">🚶 ก้าวเดินวันนี้</div><div class="val" id="stSteps">—</div></div>
+    <div class="card stat"><div class="lbl">🛏 การนอนเมื่อคืน</div><div class="val" id="stSleep">—</div></div>
+    <div class="card stat"><div class="lbl">💊 กินยาวันนี้</div><div class="val" id="stMeds">—</div></div>
+    <div class="card stat"><div class="lbl">📡 เซนเซอร์ออนไลน์</div><div class="val" id="stSensors">4<small>/4</small></div></div>
+  </div>
+
+  <div class="section-title">กิจกรรมล่าสุด <button class="mini" id="simulateBtn">▶ จำลองเหตุการณ์</button></div>
+  <div class="feed" id="homeFeed"></div>
+  <div class="demo-note">โหมดสาธิต: ข้อมูลจำลองจากเซนเซอร์เสมือน กด "จำลองเหตุการณ์" เพื่อทดสอบการแจ้งเตือน</div>
+</div>
+
+<!-- ================= ยา ================= -->
+<div class="page" id="page-meds">
+  <div class="section-title" style="margin-top:34px;">💊 ตารางยาวันนี้</div>
+  <div id="medList"></div>
+
+  <div class="section-title">เพิ่มรายการยา</div>
+  <div class="card add-form">
+    <input type="text" id="medName" placeholder="ชื่อยา เช่น ยาลดความดัน">
+    <select id="medTime">
+      <option value="morning">🌅 เช้า (08:00)</option>
+      <option value="noon">☀️ กลางวัน (12:00)</option>
+      <option value="evening">🌙 เย็น (18:00)</option>
+    </select>
+    <button class="btn btn-primary" id="addMedBtn">+ เพิ่มยา</button>
+  </div>
+</div>
+
+<!-- ================= แจ้งเตือน ================= -->
+<div class="page" id="page-alerts">
+  <div class="section-title" style="margin-top:34px;">🔔 การแจ้งเตือนทั้งหมด
+    <button class="mini" id="clearAlertsBtn">ล้างทั้งหมด</button>
+  </div>
+  <div class="feed" id="alertFeed"></div>
+</div>
+
+<!-- ================= รายงาน ================= -->
+<div class="page" id="page-report">
+  <div class="section-title" style="margin-top:34px;">📊 รายงานสัปดาห์นี้</div>
+  <div class="card chart-card">
+    <h3>🚶 ก้าวเดินย้อนหลัง 7 วัน</h3>
+    <canvas id="chartSteps" width="640" height="300"></canvas>
+  </div>
+  <div class="card chart-card">
+    <h3>🛏 ชั่วโมงการนอนย้อนหลัง 7 วัน</h3>
+    <canvas id="chartSleep" width="640" height="300"></canvas>
+  </div>
+  <div class="report-summary" id="reportSummary"></div>
+</div>
+
+<!-- ================= ตั้งค่า ================= -->
+<div class="page" id="page-settings">
+  <div class="section-title" style="margin-top:34px;">⚙️ ตั้งค่า</div>
+  <div class="card set-group">
+    <div class="set-row"><label>ชื่อผู้สูงอายุ</label><input id="setName" type="text"></div>
+    <div class="set-row"><label>เบอร์ลูกหลาน (หลัก)</label><input id="setPhone1" type="tel" placeholder="08x-xxx-xxxx"></div>
+    <div class="set-row"><label>เบอร์สำรอง</label><input id="setPhone2" type="tel" placeholder="08x-xxx-xxxx"></div>
+    <div class="set-row"><label>โรงพยาบาลใกล้บ้าน</label><input id="setHospital" type="text" placeholder="รพ.ประจำอำเภอ"></div>
+  </div>
+  <button class="btn btn-primary" style="width:100%;" id="saveSettingsBtn">บันทึกการตั้งค่า</button>
+  <button class="btn btn-outline" style="width:100%; margin-top:10px; border-color:var(--red); color:var(--red);" id="resetBtn">รีเซ็ตข้อมูลสาธิตทั้งหมด</button>
+  <div class="demo-note">SmartLife Guardian Hub · เวอร์ชันสาธิต (MVP)<br>ข้อมูลถูกเก็บไว้ในเครื่องของคุณเท่านั้น</div>
+</div>
+
+<!-- bottom nav -->
+<nav class="bottom-nav">
+  <button data-page="home" class="active"><span class="nico">🏠</span>หน้าหลัก</button>
+  <button data-page="meds"><span class="nico">💊</span>ยา</button>
+  <button data-page="alerts"><span class="nbadge" id="alertBadge"></span><span class="nico">🔔</span>แจ้งเตือน</button>
+  <button data-page="report"><span class="nico">📊</span>รายงาน</button>
+  <button data-page="settings"><span class="nico">⚙️</span>ตั้งค่า</button>
+</nav>
+
+<div id="toast"></div>
+
+<!-- SOS modal -->
+<div class="modal-bg" id="sosModal">
+  <div class="modal">
+    <div class="m-emoji">🆘</div>
+    <h3>ส่งสัญญาณฉุกเฉินแล้ว!</h3>
+    <p id="sosModalText">ระบบกำลังแจ้งเตือนครอบครัวและศูนย์ช่วยเหลือ<br>หากเป็นการกดผิด กดยกเลิกภายใน 10 วินาที</p>
+    <div class="m-actions">
+      <button class="btn btn-outline" id="sosCancelBtn">ยกเลิก (กดผิด)</button>
+      <a class="btn btn-primary" id="sosCallBtn" href="tel:1669">📞 โทร 1669 (กู้ชีพ)</a>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   SmartLife Guardian Hub — Family App (Demo / MVP)
+   ข้อมูลทั้งหมดเก็บใน localStorage — ไม่มีเซิร์ฟเวอร์
+   ============================================================ */
+
+const STORE_KEY = 'slgh_v1';
+const THAI_DAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+
+/* ---------- state ---------- */
+function defaultState() {
+  const today = new Date();
+  const week = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    week.push({
+      date: d.toISOString().slice(0, 10),
+      day: THAI_DAYS[d.getDay()],
+      steps: 2400 + Math.floor(Math.random() * 1800),
+      sleep: +(6.2 + Math.random() * 2).toFixed(1),
+      medsTaken: i === 0 ? 0 : (Math.random() > 0.15 ? 3 : 2),
+      medsTotal: 3,
+      falls: 0
+    });
+  }
+  return {
+    settings: { name: 'คุณพ่อสมชาย', phone1: '', phone2: '', hospital: '' },
+    meds: [
+      { id: 1, name: 'ยาลดความดัน', time: 'morning', done: false },
+      { id: 2, name: 'ยาเบาหวาน', time: 'morning', done: false },
+      { id: 3, name: 'วิตามินรวม', time: 'noon', done: false },
+      { id: 4, name: 'ยาลดไขมัน', time: 'evening', done: false }
+    ],
+    alerts: [
+      { icon: '✅', cls: 'ok', title: 'ระบบเริ่มทำงาน', detail: 'เซนเซอร์ทั้ง 4 จุดออนไลน์', time: Date.now() - 3600e3, unread: false }
+    ],
+    week,
+    lastMovement: Date.now(),
+    status: 'ok'   /* ok | warn | alert */
+  };
+}
+
+let S;
+try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || defaultState(); }
+catch (e) { S = defaultState(); }
+if (!S.settings || !S.week) S = defaultState();
+
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+function fmtTime(ts) {
+  const d = new Date(ts);
+  return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+}
+function timeAgo(ts) {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return 'เมื่อสักครู่';
+  if (m < 60) return m + ' นาทีที่แล้ว';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + ' ชั่วโมงที่แล้ว';
+  return Math.floor(h / 24) + ' วันที่แล้ว';
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function todayEntry() { return S.week[S.week.length - 1]; }
+
+/* ---------- navigation ---------- */
+document.querySelectorAll('.bottom-nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $('page-' + btn.dataset.page).classList.add('active');
+    if (btn.dataset.page === 'alerts') {
+      S.alerts.forEach(a => a.unread = false); save(); renderBadge();
+    }
+    if (btn.dataset.page === 'report') renderReport();
+  });
+});
+
+/* ---------- greeting ---------- */
+(function greet() {
+  const h = new Date().getHours();
+  const g = h < 12 ? 'สวัสดีตอนเช้า 🌤' : h < 17 ? 'สวัสดีตอนบ่าย ☀️' : 'สวัสดีตอนเย็น 🌙';
+  $('greeting').textContent = g;
+})();
+
+/* ---------- status ---------- */
+const STATUS_MAP = {
+  ok:    { emoji: '💚', text: 'ทุกอย่างปกติ', cls: 'status-ok' },
+  warn:  { emoji: '⚠️', text: 'ควรตรวจสอบ', cls: 'status-warn' },
+  alert: { emoji: '🚨', text: 'เหตุฉุกเฉิน!', cls: 'status-alert' }
+};
+function setStatus(st, sub) {
+  S.status = st; save();
+  const m = STATUS_MAP[st];
+  const card = $('statusCard');
+  card.className = 'card status-card ' + m.cls;
+  $('statusEmoji').textContent = m.emoji;
+  $('statusText').textContent = m.text;
+  if (sub) $('statusSub').textContent = sub;
+}
+
+/* ---------- alerts ---------- */
+function addAlert(icon, cls, title, detail) {
+  S.alerts.unshift({ icon, cls, title, detail, time: Date.now(), unread: true });
+  if (S.alerts.length > 50) S.alerts.length = 50;
+  save(); renderAlerts(); renderBadge(); renderHomeFeed();
+}
+function renderBadge() {
+  const n = S.alerts.filter(a => a.unread).length;
+  const b = $('alertBadge');
+  b.style.display = n ? 'flex' : 'none';
+  b.textContent = n;
+}
+const CLS_BG = { ok: 'var(--green-light)', warn: 'var(--amber-light)', alert: 'var(--red-light)', info: 'var(--blue-light)' };
+function feedItemHTML(a) {
+  return '<div class="card feed-item">' +
+    '<div class="fi-ico" style="background:' + (CLS_BG[a.cls] || CLS_BG.info) + '">' + a.icon + '</div>' +
+    '<div class="fi-body"><b>' + a.title + '</b><span>' + a.detail + '</span></div>' +
+    '<div class="fi-time">' + timeAgo(a.time) + '</div></div>';
+}
+function renderAlerts() {
+  const f = $('alertFeed');
+  f.innerHTML = S.alerts.length
+    ? S.alerts.map(feedItemHTML).join('')
+    : '<div class="card" style="text-align:center; color:var(--ink-soft);">ยังไม่มีการแจ้งเตือน</div>';
+}
+function renderHomeFeed() {
+  $('homeFeed').innerHTML = S.alerts.slice(0, 4).map(feedItemHTML).join('');
+}
+$('clearAlertsBtn').addEventListener('click', () => {
+  S.alerts = []; save(); renderAlerts(); renderBadge(); renderHomeFeed(); toast('ล้างการแจ้งเตือนแล้ว');
+});
+
+/* ---------- home stats ---------- */
+function renderHome() {
+  const t = todayEntry();
+  $('stSteps').innerHTML = t.steps.toLocaleString() + ' <small>ก้าว</small>';
+  $('stSleep').innerHTML = t.sleep + ' <small>ชม.</small>';
+  const done = S.meds.filter(m => m.done).length;
+  $('stMeds').innerHTML = done + '<small>/' + S.meds.length + ' รายการ</small>';
+  $('elderName').textContent = S.settings.name;
+  $('statusSub').textContent = 'ตรวจพบการเคลื่อนไหวล่าสุด ' + timeAgo(S.lastMovement);
+}
+
+/* ---------- medications ---------- */
+const TIME_GROUPS = [
+  { key: 'morning', label: '🌅 ยาเช้า (08:00)' },
+  { key: 'noon', label: '☀️ ยากลางวัน (12:00)' },
+  { key: 'evening', label: '🌙 ยาเย็น (18:00)' }
+];
+function renderMeds() {
+  const list = $('medList');
+  list.innerHTML = '';
+  TIME_GROUPS.forEach(g => {
+    const meds = S.meds.filter(m => m.time === g.key);
+    if (!meds.length) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'med-group';
+    wrap.innerHTML = '<div style="font-size:.85rem; font-weight:600; color:var(--ink-soft); margin:0 4px 8px;">' + g.label + '</div>';
+    meds.forEach(m => {
+      const el = document.createElement('div');
+      el.className = 'card med-item' + (m.done ? ' done' : '');
+      el.innerHTML =
+        '<div class="med-ico">💊</div>' +
+        '<div class="med-body"><b>' + m.name + '</b><span>' + (m.done ? 'กินแล้ว ✓' : 'ยังไม่ได้กิน') + '</span></div>' +
+        '<button class="med-check" data-act="toggle">✓</button>' +
+        '<button class="med-del" data-act="del">🗑</button>';
+      el.querySelector('[data-act="toggle"]').addEventListener('click', () => {
+        m.done = !m.done; save(); renderMeds(); renderHome();
+        if (m.done) {
+          toast('บันทึก: กินยา "' + m.name + '" แล้ว ✓');
+          addAlert('💊', 'ok', 'กินยาเรียบร้อย', S.settings.name + ' กินยา "' + m.name + '" แล้ว');
+          todayEntry().medsTaken = S.meds.filter(x => x.done).length; save();
+        }
+      });
+      el.querySelector('[data-act="del"]').addEventListener('click', () => {
+        S.meds = S.meds.filter(x => x.id !== m.id); save(); renderMeds(); renderHome();
+        toast('ลบรายการยาแล้ว');
+      });
+      wrap.appendChild(el);
+    });
+    list.appendChild(wrap);
+  });
+  if (!S.meds.length) list.innerHTML = '<div class="card" style="text-align:center; color:var(--ink-soft);">ยังไม่มีรายการยา — เพิ่มด้านล่าง</div>';
+}
+$('addMedBtn').addEventListener('click', () => {
+  const name = $('medName').value.trim();
+  if (!name) { toast('กรุณาใส่ชื่อยา'); return; }
+  S.meds.push({ id: Date.now(), name, time: $('medTime').value, done: false });
+  save(); $('medName').value = ''; renderMeds(); renderHome(); toast('เพิ่มยา "' + name + '" แล้ว');
+});
+
+/* ---------- report charts (วาดเองด้วย canvas ไม่ใช้ library) ---------- */
+function drawBarChart(canvasId, values, labels, color, unit) {
+  const cv = $(canvasId), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, padL = 10, padB = 40, padT = 26;
+  ctx.clearRect(0, 0, W, H);
+  const max = Math.max(...values) * 1.15 || 1;
+  const bw = (W - padL * 2) / values.length;
+  ctx.font = '20px Prompt, sans-serif';
+  values.forEach((v, i) => {
+    const h = (v / max) * (H - padB - padT);
+    const x = padL + i * bw + bw * 0.18, y = H - padB - h, w = bw * 0.64;
+    ctx.fillStyle = i === values.length - 1 ? color : color + '88';
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 8);
+    ctx.fill();
+    ctx.fillStyle = '#5a6b7d';
+    ctx.textAlign = 'center';
+    ctx.fillText(labels[i], x + w / 2, H - 12);
+    ctx.fillStyle = '#16386e';
+    ctx.fillText(v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v, x + w / 2, y - 8);
+  });
+}
+function renderReport() {
+  const days = S.week.map(d => d.day);
+  drawBarChart('chartSteps', S.week.map(d => d.steps), days, '#2f6fe0');
+  drawBarChart('chartSleep', S.week.map(d => d.sleep), days, '#14a9d5');
+
+  const medPct = Math.round(S.week.reduce((s, d) => s + d.medsTaken / d.medsTotal, 0) / S.week.length * 100);
+  const avgSteps = Math.round(S.week.reduce((s, d) => s + d.steps, 0) / S.week.length);
+  const avgSleep = (S.week.reduce((s, d) => s + d.sleep, 0) / S.week.length).toFixed(1);
+  const falls = S.week.reduce((s, d) => s + d.falls, 0);
+  $('reportSummary').innerHTML =
+    '<div class="card rs-row"><span>💊</span><span class="rs-lbl">อัตราการกินยาตามเวลา</span><b>' + medPct + '%</b></div>' +
+    '<div class="card rs-row"><span>🚶</span><span class="rs-lbl">ก้าวเดินเฉลี่ยต่อวัน</span><b>' + avgSteps.toLocaleString() + ' ก้าว</b></div>' +
+    '<div class="card rs-row"><span>🛏</span><span class="rs-lbl">การนอนเฉลี่ยต่อคืน</span><b>' + avgSleep + ' ชม.</b></div>' +
+    '<div class="card rs-row"><span>' + (falls ? '🚨' : '✅') + '</span><span class="rs-lbl">การล้มในสัปดาห์นี้</span><b style="color:' + (falls ? 'var(--red)' : 'var(--green)') + '">' + falls + ' ครั้ง</b></div>';
+}
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  $('setName').value = S.settings.name;
+  $('setPhone1').value = S.settings.phone1;
+  $('setPhone2').value = S.settings.phone2;
+  $('setHospital').value = S.settings.hospital;
+}
+$('saveSettingsBtn').addEventListener('click', () => {
+  S.settings.name = $('setName').value.trim() || 'ผู้สูงอายุ';
+  S.settings.phone1 = $('setPhone1').value.trim();
+  S.settings.phone2 = $('setPhone2').value.trim();
+  S.settings.hospital = $('setHospital').value.trim();
+  save(); renderHome(); toast('บันทึกการตั้งค่าแล้ว ✓');
+});
+$('resetBtn').addEventListener('click', () => {
+  if (confirm('รีเซ็ตข้อมูลสาธิตทั้งหมด?')) {
+    localStorage.removeItem(STORE_KEY); location.reload();
+  }
+});
+
+/* ---------- SOS ---------- */
+$('sosBtn').addEventListener('click', () => {
+  $('sosModal').classList.add('show');
+  setStatus('alert', 'มีการกดปุ่มฉุกเฉิน SOS');
+  addAlert('🆘', 'alert', 'กดปุ่มฉุกเฉิน SOS!', 'กำลังแจ้ง ' + (S.settings.phone1 || 'ครอบครัว') + ' และศูนย์ช่วยเหลือ');
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+});
+$('sosCancelBtn').addEventListener('click', () => {
+  $('sosModal').classList.remove('show');
+  setStatus('ok', 'ยกเลิกการแจ้งเหตุแล้ว — ทุกอย่างปกติ');
+  addAlert('✅', 'ok', 'ยกเลิก SOS', 'ผู้ใช้ยืนยันว่าเป็นการกดผิด');
+});
+
+/* ---------- เครื่องจำลองเหตุการณ์ (Demo Simulator) ---------- */
+const SIM_EVENTS = [
+  { icon: '🚶', cls: 'ok', title: 'ตรวจพบการเคลื่อนไหว', detail: 'ห้องนั่งเล่น — กิจวัตรปกติ', st: 'ok' },
+  { icon: '🚪', cls: 'info', title: 'เปิดประตูหน้าบ้าน', detail: 'เวลาปกติของการออกไปเดินเล่น', st: 'ok' },
+  { icon: '⚠️', cls: 'warn', title: 'ไม่พบการเคลื่อนไหว 2 ชม.', detail: 'ห้องนอน — อาจกำลังพักผ่อน ควรโทรตรวจสอบ', st: 'warn' },
+  { icon: '💊', cls: 'warn', title: 'ยังไม่ได้กินยาเย็น', detail: 'เลยเวลามา 45 นาที ระบบเตือนด้วยเสียงแล้ว 2 ครั้ง', st: 'warn' },
+  { icon: '🚨', cls: 'alert', title: 'ตรวจพบการล้ม!', detail: 'ห้องน้ำ — mmWave ตรวจพบการล้มกระแทก กำลังโทรแจ้งครอบครัว', st: 'alert', fall: true }
+];
+let simIdx = 0;
+$('simulateBtn').addEventListener('click', () => {
+  const ev = SIM_EVENTS[simIdx % SIM_EVENTS.length]; simIdx++;
+  addAlert(ev.icon, ev.cls, ev.title, ev.detail);
+  setStatus(ev.st, ev.title);
+  if (ev.fall) { todayEntry().falls++; save(); if (navigator.vibrate) navigator.vibrate([400, 150, 400]); }
+  if (ev.st === 'ok') S.lastMovement = Date.now();
+  toast('จำลอง: ' + ev.title);
+  renderHome();
+});
+
+/* ---------- เซนเซอร์เสมือน: เพิ่มก้าวเดินเรื่อย ๆ ---------- */
+setInterval(() => {
+  if (S.status === 'ok') {
+    todayEntry().steps += Math.floor(Math.random() * 6);
+    S.lastMovement = Date.now();
+    save(); renderHome();
+  }
+}, 8000);
+
+/* ---------- init ---------- */
+renderHome(); renderMeds(); renderAlerts(); renderBadge(); renderHomeFeed(); renderSettings();
+setStatus(S.status || 'ok');
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>

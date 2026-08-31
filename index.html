@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartLife Guardian Hub — ระบบดูแลผู้สูงอายุอัจฉริยะ</title>
+<meta name="description" content="ระบบเฝ้าระวังและดูแลผู้สูงอายุอัจฉริยะ ตรวจจับการล้ม เตือนกินยา แจ้งเตือนครอบครัวทันที ด้วย AI + IoT">
+<meta name="theme-color" content="#16386e">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* ---------- Header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav {
+    max-width: 1100px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .nav img { height: 44px; width: auto; }
+  .nav .brand { font-weight: 700; color: var(--navy); font-size: 1.05rem; line-height: 1.2; }
+  .nav .brand small { display: block; font-weight: 400; color: var(--ink-soft); font-size: .72rem; }
+  .nav-links { margin-left: auto; display: flex; gap: 22px; align-items: center; }
+  .nav-links a { color: var(--ink-soft); font-weight: 500; font-size: .95rem; }
+  .nav-links a:hover { color: var(--blue); }
+  @media (max-width: 720px) { .nav-links a:not(.btn) { display: none; } }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #1d4a8f 55%, var(--cyan) 130%);
+    color: #fff; overflow: hidden; position: relative;
+  }
+  .hero-inner {
+    max-width: 1100px; margin: 0 auto; padding: 70px 20px 80px;
+    display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center;
+  }
+  @media (max-width: 860px) { .hero-inner { grid-template-columns: 1fr; padding: 48px 20px 56px; } }
+  .hero h1 { font-size: clamp(1.7rem, 4vw, 2.7rem); line-height: 1.25; font-weight: 800; }
+  .hero h1 span { color: #7fd4f0; }
+  .hero p.lead { margin: 18px 0 28px; font-size: 1.08rem; color: #d7e4f7; max-width: 520px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero-cta .btn-white { background: #fff; color: var(--navy); box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+  .hero-cta .btn-line { border: 2px solid rgba(255,255,255,.7); color: #fff; }
+  .hero-stats { display: flex; gap: 34px; margin-top: 38px; flex-wrap: wrap; }
+  .hero-stats b { font-size: 1.5rem; display: block; }
+  .hero-stats span { font-size: .82rem; color: #b9cdea; }
+
+  /* phone mockup */
+  .phone {
+    width: 270px; margin: 0 auto; background: #0e2547; border-radius: 36px;
+    padding: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.4);
+  }
+  .phone-screen { background: var(--bg); border-radius: 26px; overflow: hidden; }
+  .ps-top { background: var(--navy); color: #fff; padding: 14px 16px 12px; font-size: .8rem; }
+  .ps-top b { font-size: .95rem; display: block; }
+  .ps-body { padding: 12px; display: grid; gap: 10px; }
+  .ps-card { background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); font-size: .78rem; color: var(--ink); }
+  .ps-card b { font-size: .95rem; }
+  .ps-row { display: flex; align-items: center; justify-content: space-between; }
+  .ps-sos {
+    background: var(--red); color: #fff; text-align: center; border-radius: 14px;
+    padding: 12px; font-weight: 700; font-size: .9rem; letter-spacing: .5px;
+  }
+
+  /* ---------- Sections ---------- */
+  section { padding: 70px 20px; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  .sec-head { text-align: center; max-width: 640px; margin: 0 auto 44px; }
+  .sec-head .kicker { color: var(--cyan); font-weight: 700; letter-spacing: 2px; font-size: .8rem; text-transform: uppercase; }
+  .sec-head h2 { font-size: clamp(1.4rem, 3vw, 2rem); color: var(--navy); margin: 6px 0 10px; }
+  .sec-head p { color: var(--ink-soft); }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .grid3, .grid4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .grid3, .grid4 { grid-template-columns: 1fr; } }
+
+  .feature { padding: 26px 22px; }
+  .feature .ico {
+    width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center;
+    justify-content: center; font-size: 1.6rem; margin-bottom: 14px;
+  }
+  .feature h3 { font-size: 1.05rem; color: var(--navy); margin-bottom: 6px; }
+  .feature p { font-size: .9rem; color: var(--ink-soft); }
+
+  /* how it works */
+  .steps { counter-reset: step; }
+  .step { position: relative; padding: 26px 22px 26px 22px; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; top: -14px; left: 20px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--blue); color: #fff; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(47,111,224,.4);
+  }
+  .step h3 { color: var(--navy); font-size: 1rem; margin: 8px 0 6px; }
+  .step p { font-size: .88rem; color: var(--ink-soft); }
+
+  /* pricing */
+  .price-card { padding: 30px 26px; text-align: center; position: relative; display: flex; flex-direction: column; }
+  .price-card.pop { border: 2px solid var(--blue); box-shadow: var(--shadow-lg); }
+  .pop-tag {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--blue); color: #fff; font-size: .75rem; font-weight: 700;
+    padding: 4px 16px; border-radius: 999px; white-space: nowrap;
+  }
+  .price-card h3 { color: var(--navy); }
+  .price-card .amount { font-size: 2.1rem; font-weight: 800; color: var(--blue); margin: 8px 0 2px; }
+  .price-card .amount small { font-size: .9rem; font-weight: 500; color: var(--ink-soft); }
+  .price-card ul { list-style: none; text-align: left; margin: 18px 0 24px; flex: 1; }
+  .price-card li { padding: 7px 0; font-size: .9rem; color: var(--ink-soft); display: flex; gap: 10px; }
+  .price-card li::before { content: '✓'; color: var(--green); font-weight: 700; }
+  .price-card li.no::before { content: '—'; color: #c3cedb; }
+
+  /* demo band */
+  .demo-band {
+    background: linear-gradient(135deg, var(--navy), #1d4a8f);
+    border-radius: 24px; color: #fff; padding: 46px 40px;
+    display: flex; align-items: center; gap: 30px; flex-wrap: wrap;
+  }
+  .demo-band h2 { font-size: 1.5rem; }
+  .demo-band p { color: #c9d9f0; margin-top: 6px; }
+  .demo-band .grow { flex: 1; min-width: 260px; }
+
+  footer { background: var(--navy-dark); color: #9db1cd; padding: 40px 20px; font-size: .88rem; }
+  .foot { max-width: 1100px; margin: 0 auto; display: flex; gap: 30px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .foot b { color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <img src="logo.png" alt="SmartLife Guardian Hub">
+    <div class="brand">SmartLife Guardian Hub<small>ระบบดูแลผู้สูงอายุอัจฉริยะ</small></div>
+    <nav class="nav-links">
+      <a href="#features">ฟีเจอร์</a>
+      <a href="#how">วิธีทำงาน</a>
+      <a href="#pricing">แพ็กเกจ</a>
+      <a href="dashboard.html">Care Dashboard</a>
+      <a href="app.html" class="btn btn-primary" style="padding:9px 20px;">เปิดแอป</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>ดูแลคนที่คุณรัก<br>ได้ทุกที่ ทุกเวลา <span>ด้วย AI + IoT</span></h1>
+      <p class="lead">ระบบเฝ้าระวังผู้สูงอายุที่บ้าน ตรวจจับการล้ม เตือนกินยา
+        ติดตามกิจวัตรประจำวัน และแจ้งเตือนครอบครัวทันทีเมื่อเกิดเหตุฉุกเฉิน
+        — โดยไม่ใช้กล้อง เคารพความเป็นส่วนตัว</p>
+      <div class="hero-cta">
+        <a href="app.html" class="btn btn-white">📱 ทดลองใช้แอปฟรี</a>
+        <a href="dashboard.html" class="btn btn-line">🏥 Dashboard สำหรับเจ้าหน้าที่</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>24/7</b><span>เฝ้าระวังตลอดเวลา</span></div>
+        <div><b>&lt; 30 วิ</b><span>แจ้งเตือนถึงครอบครัว</span></div>
+        <div><b>0 กล้อง</b><span>เคารพความเป็นส่วนตัว</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="ps-top"><b>สวัสดีตอนเช้า 🌤</b>คุณพ่อสมชาย · วันนี้ทุกอย่างปกติ</div>
+          <div class="ps-body">
+            <div class="ps-card ps-row"><span>💚 สถานะ</span><b style="color:var(--green)">ปกติ</b></div>
+            <div class="ps-card ps-row"><span>💊 กินยาเช้า</span><b style="color:var(--green)">เรียบร้อย ✓</b></div>
+            <div class="ps-card ps-row"><span>🚶 ก้าวเดินวันนี้</span><b>3,248 ก้าว</b></div>
+            <div class="ps-card ps-row"><span>🛏 เมื่อคืนนอน</span><b>7.4 ชม.</b></div>
+            <div class="ps-sos">🆘 ปุ่มฉุกเฉิน SOS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Features</div>
+      <h2>ครบทุกอย่างที่ครอบครัวต้องการ</h2>
+      <p>ออกแบบมาเพื่อผู้สูงอายุไทย ใช้งานง่าย ตัวหนังสือใหญ่ ภาษาไทยทั้งระบบ</p>
+    </div>
+    <div class="grid3">
+      <div class="card feature">
+        <div class="ico" style="background:var(--red-light)">🚨</div>
+        <h3>ตรวจจับการล้ม</h3>
+        <p>เซนเซอร์ mmWave / PIR ตรวจจับการล้มและการไม่เคลื่อนไหวผิดปกติ แจ้งเตือนครอบครัวทันทีภายใน 30 วินาที</p>
+      </div>
+      <div class="card feature">
+        <div class="ico" style="background:var(--blue-light)">💊</div>
+        <h3>เตือนกินยาอัจฉริยะ</h3>
+        <p>ตั้งเวลายาเช้า–กลางวัน–เย็น เตือนด้วยเสียงพูดภาษาไทย หากไม่กินยาตามเวลา ระบบแจ้งลูกหลานอัตโนมัติ</p>
+      </div>
+      <div class="card feature">
+        <div class="ico" style="background:var(--red-light)">🆘</div>
+        <h3>ปุ่ม SOS ฉุกเฉิน</h3>
+        <p>กดปุ่มเดียวโทรหาลูกหลานและศูนย์ช่วยเหลือ พร้อมส่งตำแหน่งและข้อมูลสุขภาพให้ทีมกู้ภัย</p>
+      </div>
+      <div class="card feature">
+        <div class="ico" style="background:var(--green-light)">📊</div>
+        <h3>รายงานสุขภาพรายสัปดาห์</h3>
+        <p>สรุปการกินยา ก้าวเดิน การนอน และแนวโน้มสุขภาพ ส่งให้ลูกหลานและแพทย์ประจำตัวทุกสัปดาห์</p>
+      </div>
+      <div class="card feature">
+        <div class="ico" style="background:var(--blue-light)">🏥</div>
+        <h3>Dashboard เจ้าหน้าที่ดูแล</h3>
+        <p>ศูนย์กลางสำหรับบริษัทดูแลผู้สูงอายุ ดูสถานะทุกเคสพร้อมกัน กรองตามความเร่งด่วน มอบหมายงานได้ทันที</p>
+      </div>
+      <div class="card feature">
+        <div class="ico" style="background:var(--green-light)">🔒</div>
+        <h3>ไม่ใช้กล้อง 100%</h3>
+        <p>ใช้เซนเซอร์ตรวจจับการเคลื่อนไหวแทนกล้องวงจรปิด ผู้สูงอายุมีความเป็นส่วนตัว ไม่รู้สึกถูกจับตามอง</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="background:#fff;">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">How it works</div>
+      <h2>ระบบทำงานอย่างไร</h2>
+      <p>จากเซนเซอร์ในบ้าน ถึงมือถือลูกหลาน ภายในไม่กี่วินาที</p>
+    </div>
+    <div class="grid4 steps" style="margin-top: 30px;">
+      <div class="card step">
+        <h3>เซนเซอร์เฝ้าระวัง</h3>
+        <p>PIR / mmWave ติดตั้งในห้องนอน ห้องน้ำ ห้องนั่งเล่น ตรวจจับการเคลื่อนไหวตลอด 24 ชม.</p>
+      </div>
+      <div class="card step">
+        <h3>AI วิเคราะห์</h3>
+        <p>Gateway ประมวลผลรูปแบบกิจวัตร แยกแยะเหตุการณ์ปกติกับผิดปกติ เช่น ล้ม หรือไม่ขยับนานเกินไป</p>
+      </div>
+      <div class="card step">
+        <h3>แจ้งเตือนทันที</h3>
+        <p>ส่งการแจ้งเตือนไปยังแอปลูกหลาน, LINE และศูนย์ Call Center ตามระดับความรุนแรง</p>
+      </div>
+      <div class="card step">
+        <h3>ช่วยเหลือถึงบ้าน</h3>
+        <p>หากไม่มีผู้ตอบรับ ระบบประสานโรงพยาบาลและหน่วยกู้ภัยในพื้นที่ให้เข้าช่วยเหลือ</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Pricing</div>
+      <h2>แพ็กเกจบริการ</h2>
+      <p>เริ่มต้นดูแลคนที่คุณรักได้ในราคาเดือนละไม่ถึงมื้ออาหารนอกบ้าน</p>
+    </div>
+    <div class="grid3">
+      <div class="card price-card">
+        <h3>Basic</h3>
+        <div class="amount">299 <small>บาท/เดือน</small></div>
+        <ul>
+          <li>แจ้งเตือนผ่านแอปมือถือ</li>
+          <li>เตือนกินยา + ติดตามกิจวัตร</li>
+          <li>รายงานสุขภาพรายสัปดาห์</li>
+          <li class="no">แจ้งเตือนผ่าน LINE</li>
+          <li class="no">Call Center</li>
+        </ul>
+        <a href="app.html" class="btn btn-outline">เริ่มใช้งาน</a>
+      </div>
+      <div class="card price-card pop">
+        <div class="pop-tag">⭐ ยอดนิยม</div>
+        <h3>Pro</h3>
+        <div class="amount">599 <small>บาท/เดือน</small></div>
+        <ul>
+          <li>ทุกอย่างใน Basic</li>
+          <li>แจ้งเตือนผ่าน LINE ครอบครัว</li>
+          <li>Call Center (08:00–20:00)</li>
+          <li>รายงานส่งแพทย์ประจำตัว</li>
+          <li class="no">ประสานโรงพยาบาล 24/7</li>
+        </ul>
+        <a href="app.html" class="btn btn-primary">เริ่มใช้งาน</a>
+      </div>
+      <div class="card price-card">
+        <h3>Premium</h3>
+        <div class="amount">999 <small>บาท/เดือน</small></div>
+        <ul>
+          <li>ทุกอย่างใน Pro</li>
+          <li>Call Center 24 ชั่วโมง</li>
+          <li>ประสานโรงพยาบาล + กู้ภัย</li>
+          <li>เชื่อมต่อบริษัทประกัน</li>
+          <li>เจ้าหน้าที่เยี่ยมบ้านรายเดือน</li>
+        </ul>
+        <a href="app.html" class="btn btn-outline">เริ่มใช้งาน</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top: 0;">
+  <div class="wrap">
+    <div class="demo-band">
+      <div class="grow">
+        <h2>📱 ติดตั้งเป็นแอปบนมือถือได้เลย</h2>
+        <p>เปิดเว็บนี้บนมือถือ แล้วกด "เพิ่มไปยังหน้าจอหลัก" (Add to Home Screen)
+          ระบบจะทำงานเหมือนแอปจริง ใช้งานออฟไลน์ได้ ไม่ต้องดาวน์โหลดจาก App Store</p>
+      </div>
+      <a href="app.html" class="btn btn-green" style="font-size:1.05rem; padding:14px 32px;">เปิดแอปทันที →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot">
+    <div>
+      <b>SmartLife Guardian Hub</b><br>
+      ระบบดูแลผู้สูงอายุอัจฉริยะ · AI + IoT เพื่อสังคมสูงวัยไทย
+    </div>
+    <div>
+      เวอร์ชันสาธิต (Demo / MVP) · ข้อมูลในระบบเป็นข้อมูลจำลอง<br>
+      ระบบช่วยแจ้งเตือน ไม่ใช่การรับประกันความปลอดภัยทางการแพทย์
+    </div>
+  </div>
+</footer>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
+</script>
+</body>
+</html>
