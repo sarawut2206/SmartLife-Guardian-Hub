@@ -1,5 +1,5 @@
 /* SmartLife Guardian Hub — Service Worker (offline support) */
-const CACHE = 'slgh-v1';
+const CACHE = 'slgh-v2';
 const ASSETS = [
   './',
   'index.html',

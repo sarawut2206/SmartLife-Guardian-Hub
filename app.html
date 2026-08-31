@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>SmartLife Guardian — แอปครอบครัว</title>
+<title>SmartLife Guardian — Home Care OS</title>
 <meta name="theme-color" content="#16386e">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -15,7 +15,6 @@
 <style>
   body { max-width: 520px; margin: 0 auto; background: var(--bg); padding-bottom: 86px; }
 
-  /* top bar */
   .topbar {
     background: linear-gradient(135deg, var(--navy), #1d4a8f);
     color: #fff; padding: 18px 20px 46px;
@@ -27,92 +26,120 @@
   .topbar .who b { font-size: 1.05rem; display: block; }
   .topbar .who span { font-size: .8rem; color: #bcd0ec; }
   .topbar .home-link { color: #bcd0ec; font-size: .8rem; }
+  .quiet-pill {
+    display: none; margin-top: 10px; background: rgba(255,255,255,.14);
+    border-radius: 999px; padding: 5px 14px; font-size: .75rem; width: fit-content;
+  }
+  .quiet-pill.on { display: block; }
 
   .page { padding: 0 16px; margin-top: -28px; display: none; }
   .page.active { display: block; animation: fadein .25s; }
   @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  /* status hero card */
-  .status-card { padding: 22px; text-align: center; margin-bottom: 14px; }
-  .status-emoji { font-size: 3rem; line-height: 1; }
-  .status-card h2 { margin: 8px 0 2px; font-size: 1.35rem; }
-  .status-card .sub { color: var(--ink-soft); font-size: .88rem; }
+  .status-card { padding: 20px; text-align: center; margin-bottom: 14px; }
+  .status-emoji { font-size: 2.6rem; line-height: 1; }
+  .status-card h2 { margin: 6px 0 2px; font-size: 1.25rem; }
+  .status-card .sub { color: var(--ink-soft); font-size: .85rem; }
   .status-ok h2 { color: var(--green); }
   .status-warn h2 { color: #c07f10; }
   .status-alert h2 { color: var(--red); }
   .status-alert { border: 2px solid var(--red); animation: alertflash 1s infinite alternate; }
   @keyframes alertflash { from { box-shadow: var(--shadow); } to { box-shadow: 0 0 0 6px rgba(224,69,58,.15); } }
 
-  /* SOS */
   .sos-btn {
     width: 100%; background: linear-gradient(135deg, #e0453a, #c22b20); color: #fff;
-    border-radius: var(--radius); padding: 18px; font-size: 1.25rem; font-weight: 800;
-    letter-spacing: 1px; box-shadow: 0 6px 20px rgba(224,69,58,.4);
+    border-radius: var(--radius); padding: 16px; font-size: 1.15rem; font-weight: 800;
+    letter-spacing: .5px; box-shadow: 0 6px 20px rgba(224,69,58,.4);
     display: flex; align-items: center; justify-content: center; gap: 10px;
     margin-bottom: 14px; transition: transform .1s;
   }
   .sos-btn:active { transform: scale(.97); }
 
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-  .stat { padding: 16px; }
-  .stat .lbl { font-size: .8rem; color: var(--ink-soft); display: flex; gap: 6px; align-items: center; }
-  .stat .val { font-size: 1.45rem; font-weight: 700; color: var(--navy); margin-top: 4px; }
-  .stat .val small { font-size: .8rem; font-weight: 500; color: var(--ink-soft); }
+  .stat { padding: 14px 16px; }
+  .stat .lbl { font-size: .78rem; color: var(--ink-soft); display: flex; gap: 6px; align-items: center; }
+  .stat .val { font-size: 1.35rem; font-weight: 700; color: var(--navy); margin-top: 3px; }
+  .stat .val small { font-size: .78rem; font-weight: 500; color: var(--ink-soft); }
 
-  .section-title { font-weight: 700; color: var(--navy); margin: 20px 4px 10px; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
-  .section-title .mini { font-size: .78rem; font-weight: 500; color: var(--blue); }
+  .section-title { font-weight: 700; color: var(--navy); margin: 20px 4px 10px; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .section-title .mini { font-size: .78rem; font-weight: 500; color: var(--blue); text-align: right; }
 
-  /* activity feed */
   .feed { display: grid; gap: 10px; }
-  .feed-item { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; }
-  .feed-item .fi-ico { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
-  .feed-item .fi-body { flex: 1; }
-  .feed-item .fi-body b { font-size: .92rem; display: block; }
-  .feed-item .fi-body span { font-size: .8rem; color: var(--ink-soft); }
-  .feed-item .fi-time { font-size: .75rem; color: var(--ink-soft); white-space: nowrap; }
+  .feed-item { display: flex; gap: 12px; align-items: flex-start; padding: 13px 15px; }
+  .feed-item .fi-ico { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; }
+  .feed-item .fi-body { flex: 1; min-width: 0; }
+  .feed-item .fi-body b { font-size: .9rem; display: block; }
+  .feed-item .fi-body span { font-size: .78rem; color: var(--ink-soft); }
+  .feed-item .fi-time { font-size: .72rem; color: var(--ink-soft); white-space: nowrap; }
 
-  /* medications */
-  .med-group { margin-bottom: 16px; }
-  .med-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 8px; }
-  .med-item .med-ico { font-size: 1.5rem; }
-  .med-item .med-body { flex: 1; }
-  .med-item .med-body b { display: block; font-size: .95rem; }
-  .med-item .med-body span { font-size: .78rem; color: var(--ink-soft); }
-  .med-check {
-    width: 30px; height: 30px; border-radius: 50%; border: 2px solid #c3cedb;
-    display: flex; align-items: center; justify-content: center; font-size: 1rem;
-    transition: all .15s; flex-shrink: 0; background: #fff; color: transparent;
+  /* ---------- ผังบ้าน ---------- */
+  .room-card { padding: 15px 16px; margin-bottom: 10px; display: flex; gap: 14px; align-items: flex-start; border-left: 5px solid var(--green); }
+  .room-card.warn { border-left-color: var(--amber); background: #fffdf5; }
+  .room-card.empty-room { border-left-color: #c9d4e2; }
+  .room-ico { font-size: 1.7rem; width: 44px; height: 44px; background: var(--blue-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .room-body { flex: 1; min-width: 0; }
+  .room-body b { font-size: .95rem; color: var(--navy); }
+  .room-count { font-size: .78rem; color: var(--ink-soft); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; background: var(--blue-light);
+    border-radius: 999px; padding: 3px 11px; font-size: .76rem; color: var(--navy); font-weight: 500;
   }
-  .med-item.done .med-check { background: var(--green); border-color: var(--green); color: #fff; }
-  .med-item.done .med-body b { text-decoration: line-through; color: var(--ink-soft); }
-  .med-del { color: #c3cedb; font-size: 1.1rem; padding: 4px; }
-  .med-del:hover { color: var(--red); }
+  .chip.outside { background: #eef1f5; color: var(--ink-soft); }
+  .room-warn-text { margin-top: 7px; font-size: .78rem; color: #c07f10; font-weight: 600; }
+  .room-del { color: #c3cedb; padding: 2px 6px; }
+  .room-del:hover { color: var(--red); }
+  .id-note {
+    font-size: .74rem; color: var(--ink-soft); background: var(--blue-light);
+    border-radius: 12px; padding: 10px 14px; margin: 12px 0;
+  }
 
-  .add-form { padding: 16px; display: grid; gap: 10px; }
+  /* ---------- กิจวัตร ---------- */
+  .rt-card { padding: 14px 16px; margin-bottom: 10px; border-left: 5px solid #c9d4e2; }
+  .rt-card.st-reminded, .rt-card.st-waiting { border-left-color: var(--amber); }
+  .rt-card.st-done { border-left-color: var(--green); }
+  .rt-card.st-overdue { border-left-color: var(--red); background: #fff7f6; }
+  .rt-head { display: flex; align-items: center; gap: 10px; }
+  .rt-head .rt-ico { font-size: 1.4rem; }
+  .rt-head .rt-t { flex: 1; min-width: 0; }
+  .rt-head .rt-t b { display: block; font-size: .95rem; color: var(--navy); }
+  .rt-head .rt-t span { font-size: .76rem; color: var(--ink-soft); }
+  .rt-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .rt-actions .btn { padding: 8px 14px; font-size: .8rem; flex: 1; }
+  .rt-del { color: #c3cedb; padding: 2px 6px; }
+  .rt-del:hover { color: var(--red); }
+
+  .add-form { padding: 16px; display: grid; gap: 10px; margin-bottom: 14px; }
+  .add-form label { font-size: .78rem; color: var(--ink-soft); margin-bottom: -6px; }
   .add-form input, .add-form select {
-    width: 100%; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 12px;
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px;
     background: #fff; outline: none;
   }
   .add-form input:focus, .add-form select:focus { border-color: var(--blue); }
+  .form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-  /* report */
-  .chart-card { padding: 18px; margin-bottom: 14px; }
-  .chart-card h3 { font-size: .95rem; color: var(--navy); margin-bottom: 10px; }
-  canvas { width: 100%; height: auto; }
-  .report-summary { display: grid; gap: 10px; }
-  .rs-row { display: flex; align-items: center; gap: 12px; padding: 13px 16px; }
-  .rs-row .rs-lbl { flex: 1; font-size: .9rem; }
-  .rs-row b { color: var(--navy); }
+  /* ---------- จัดการ ---------- */
+  .member-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 8px; }
+  .member-item .m-ico { font-size: 1.6rem; }
+  .member-item .m-body { flex: 1; }
+  .member-item .m-body b { display: block; font-size: .92rem; }
+  .member-item .m-body span { font-size: .76rem; color: var(--ink-soft); }
 
-  /* settings */
   .set-group { padding: 6px 16px; margin-bottom: 14px; }
-  .set-row { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .set-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .set-row:last-child { border-bottom: none; }
-  .set-row label { flex: 1; font-size: .92rem; }
-  .set-row input { padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; width: 170px; outline: none; }
+  .set-row label { flex: 1; font-size: .88rem; }
+  .set-row input, .set-row select { padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 10px; width: 150px; outline: none; }
   .set-row input:focus { border-color: var(--blue); }
 
-  /* bottom nav */
+  .chart-card { padding: 18px; margin-bottom: 12px; }
+  .chart-card h3 { font-size: .92rem; color: var(--navy); margin-bottom: 10px; }
+  canvas { width: 100%; height: auto; }
+  .rs-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 8px; }
+  .rs-row .rs-lbl { flex: 1; font-size: .88rem; }
+  .rs-row b { color: var(--navy); }
+
+  /* ---------- bottom nav ---------- */
   .bottom-nav {
     position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
     width: 100%; max-width: 520px; background: #fff;
@@ -122,9 +149,9 @@
   }
   .bottom-nav button {
     flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
-    font-size: .68rem; color: var(--ink-soft); padding: 6px 0; border-radius: 12px;
+    font-size: .66rem; color: var(--ink-soft); padding: 6px 0; border-radius: 12px;
   }
-  .bottom-nav button .nico { font-size: 1.35rem; }
+  .bottom-nav button .nico { font-size: 1.3rem; }
   .bottom-nav button.active { color: var(--blue); font-weight: 600; }
   .bottom-nav button .nbadge {
     position: absolute; margin-left: 26px; margin-top: -2px;
@@ -133,12 +160,11 @@
     align-items: center; justify-content: center; padding: 0 4px;
   }
 
-  /* toast + modal */
   #toast {
     position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%);
     background: var(--navy); color: #fff; padding: 11px 22px; border-radius: 999px;
-    font-size: .88rem; box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none;
-    transition: opacity .25s; z-index: 60; white-space: nowrap; max-width: 92vw;
+    font-size: .85rem; box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none;
+    transition: opacity .25s; z-index: 60; max-width: 92vw; text-align: center;
   }
   #toast.show { opacity: 1; }
 
@@ -148,15 +174,13 @@
   }
   .modal-bg.show { display: flex; }
   .modal { background: #fff; border-radius: 20px; padding: 26px; max-width: 380px; width: 100%; text-align: center; }
-  .modal .m-emoji { font-size: 3rem; }
+  .modal .m-emoji { font-size: 2.8rem; }
   .modal h3 { color: var(--navy); margin: 8px 0 6px; }
-  .modal p { font-size: .9rem; color: var(--ink-soft); margin-bottom: 18px; }
+  .modal p { font-size: .88rem; color: var(--ink-soft); margin-bottom: 16px; }
   .modal .m-actions { display: grid; gap: 10px; }
+  .countdown { font-size: 1.6rem; font-weight: 800; color: var(--red); margin-bottom: 10px; }
 
-  .demo-note {
-    font-size: .75rem; color: var(--ink-soft); text-align: center;
-    margin: 18px 0 8px; padding: 0 10px;
-  }
+  .demo-note { font-size: .74rem; color: var(--ink-soft); text-align: center; margin: 18px 0 8px; padding: 0 10px; }
 </style>
 </head>
 <body>
@@ -166,10 +190,11 @@
     <img src="icons/icon-192.png" alt="logo">
     <div class="who">
       <b id="greeting">สวัสดี 👋</b>
-      <span>กำลังดูแล: <span id="elderName">คุณพ่อสมชาย</span></span>
+      <span id="homeLabel">บ้านคุณสมชาย · Home Care OS</span>
     </div>
     <a class="home-link" href="index.html">หน้าเว็บ ↗</a>
   </div>
+  <div class="quiet-pill" id="quietPill">🔇 โหมดเงียบ — งดเสียงเตือน (เหตุฉุกเฉินยังแจ้งปกติ)</div>
 </div>
 
 <!-- ================= หน้าหลัก ================= -->
@@ -177,83 +202,140 @@
   <div class="card status-card status-ok" id="statusCard">
     <div class="status-emoji" id="statusEmoji">💚</div>
     <h2 id="statusText">ทุกอย่างปกติ</h2>
-    <div class="sub" id="statusSub">ตรวจพบการเคลื่อนไหวล่าสุดเมื่อสักครู่</div>
+    <div class="sub" id="statusSub">—</div>
   </div>
 
   <button class="sos-btn" id="sosBtn">🆘 ฉุกเฉิน — กดเพื่อขอความช่วยเหลือ</button>
 
   <div class="grid2">
-    <div class="card stat"><div class="lbl">🚶 ก้าวเดินวันนี้</div><div class="val" id="stSteps">—</div></div>
-    <div class="card stat"><div class="lbl">🛏 การนอนเมื่อคืน</div><div class="val" id="stSleep">—</div></div>
-    <div class="card stat"><div class="lbl">💊 กินยาวันนี้</div><div class="val" id="stMeds">—</div></div>
-    <div class="card stat"><div class="lbl">📡 เซนเซอร์ออนไลน์</div><div class="val" id="stSensors">4<small>/4</small></div></div>
+    <div class="card stat"><div class="lbl">✅ กิจวัตรวันนี้</div><div class="val" id="stRoutine">—</div></div>
+    <div class="card stat"><div class="lbl">👥 คนอยู่ในบ้าน</div><div class="val" id="stHome">—</div></div>
+    <div class="card stat"><div class="lbl">🗺 ห้องที่มีคน</div><div class="val" id="stRooms">—</div></div>
+    <div class="card stat"><div class="lbl">📡 เซนเซอร์ออนไลน์</div><div class="val">4<small>/4</small></div></div>
   </div>
 
-  <div class="section-title">กิจกรรมล่าสุด <button class="mini" id="simulateBtn">▶ จำลองเหตุการณ์</button></div>
+  <div class="section-title">กิจวัตรถัดไป <button class="mini" data-goto="routines">ดูทั้งหมด →</button></div>
+  <div class="feed" id="upcomingList"></div>
+
+  <div class="section-title">เหตุการณ์ล่าสุด <button class="mini" id="simulateBtn">▶ จำลองสถานการณ์ทดสอบ</button></div>
   <div class="feed" id="homeFeed"></div>
-  <div class="demo-note">โหมดสาธิต: ข้อมูลจำลองจากเซนเซอร์เสมือน กด "จำลองเหตุการณ์" เพื่อทดสอบการแจ้งเตือน</div>
+  <div class="demo-note" id="simNote">โหมดสาธิต: กด "จำลองสถานการณ์ทดสอบ" เพื่อไล่ 5 เหตุการณ์ทดสอบมาตรฐาน<br>(เข้าห้อง → ยืนยันกิจวัตร → ไม่ยืนยัน → พบ 2 คน → สงสัยการล้ม)</div>
 </div>
 
-<!-- ================= ยา ================= -->
-<div class="page" id="page-meds">
-  <div class="section-title" style="margin-top:34px;">💊 ตารางยาวันนี้</div>
-  <div id="medList"></div>
+<!-- ================= ผังบ้าน ================= -->
+<div class="page" id="page-map">
+  <div class="section-title" style="margin-top:34px;">🗺 ผังบ้าน — ใครอยู่โซนไหน</div>
+  <div id="roomList"></div>
+  <div id="outsideCard"></div>
+  <div class="id-note">ℹ️ การระบุชื่อบุคคลเป็น <b>การคาดการณ์ช่วยเหลือ</b> จากการจับคู่ คน + ห้อง + เวลา + Tag ประจำตัว
+    ไม่ใช่การยืนยันตัวตนแม่นยำ 100% — เซนเซอร์ PIR/mmWave ตรวจ "จำนวนคนต่อโซน" เป็นหลัก</div>
 
-  <div class="section-title">เพิ่มรายการยา</div>
+  <div class="section-title">เพิ่มห้อง / โซน</div>
   <div class="card add-form">
-    <input type="text" id="medName" placeholder="ชื่อยา เช่น ยาลดความดัน">
-    <select id="medTime">
-      <option value="morning">🌅 เช้า (08:00)</option>
-      <option value="noon">☀️ กลางวัน (12:00)</option>
-      <option value="evening">🌙 เย็น (18:00)</option>
-    </select>
-    <button class="btn btn-primary" id="addMedBtn">+ เพิ่มยา</button>
+    <div class="form-row2">
+      <input type="text" id="roomName" placeholder="ชื่อห้อง เช่น ระเบียง">
+      <select id="roomIcon">
+        <option value="🛏">🛏 ห้องนอน</option><option value="🛋">🛋 นั่งเล่น</option>
+        <option value="🚽">🚽 ห้องน้ำ</option><option value="🍳">🍳 ครัว</option>
+        <option value="🌿">🌿 สวน/ระเบียง</option><option value="🚪">🚪 ทางเข้า</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" id="addRoomBtn">+ เพิ่มห้อง</button>
   </div>
 </div>
 
-<!-- ================= แจ้งเตือน ================= -->
+<!-- ================= กิจวัตร ================= -->
+<div class="page" id="page-routines">
+  <div class="section-title" style="margin-top:34px;">✅ กิจวัตรวันนี้</div>
+  <div id="routineList"></div>
+
+  <div class="section-title">เพิ่มกิจวัตรรายบุคคล</div>
+  <div class="card add-form">
+    <input type="text" id="rtTitle" placeholder="กิจกรรม เช่น กินยาความดัน / เดินออกกำลัง">
+    <div class="form-row2">
+      <div><label>บุคคล</label><select id="rtMember"></select></div>
+      <div><label>เวลาเริ่ม</label><input type="time" id="rtTime" value="08:00"></div>
+    </div>
+    <div class="form-row2">
+      <div><label>เวลาผ่อนผัน</label>
+        <select id="rtGrace">
+          <option value="15">15 นาที</option><option value="30" selected>30 นาที</option>
+          <option value="60">60 นาที</option><option value="120">120 นาที</option>
+        </select></div>
+      <div><label>วิธียืนยัน</label>
+        <select id="rtConfirm">
+          <option value="button">กดปุ่ม</option><option value="voice">พูดตอบ (เสียง)</option>
+          <option value="caregiver">ผู้ดูแลยืนยันแทน</option>
+        </select></div>
+    </div>
+    <div><label>หากเกินกำหนด แจ้งใคร</label><input type="text" id="rtNotify" placeholder="เช่น ลูกสาว (คุณนก)" value="ลูกหลาน"></div>
+    <button class="btn btn-primary" id="addRtBtn">+ เพิ่มกิจวัตร</button>
+  </div>
+</div>
+
+<!-- ================= เหตุการณ์ ================= -->
 <div class="page" id="page-alerts">
-  <div class="section-title" style="margin-top:34px;">🔔 การแจ้งเตือนทั้งหมด
+  <div class="section-title" style="margin-top:34px;">🔔 ประวัติเหตุการณ์ทั้งหมด
     <button class="mini" id="clearAlertsBtn">ล้างทั้งหมด</button>
   </div>
   <div class="feed" id="alertFeed"></div>
 </div>
 
-<!-- ================= รายงาน ================= -->
-<div class="page" id="page-report">
-  <div class="section-title" style="margin-top:34px;">📊 รายงานสัปดาห์นี้</div>
-  <div class="card chart-card">
-    <h3>🚶 ก้าวเดินย้อนหลัง 7 วัน</h3>
-    <canvas id="chartSteps" width="640" height="300"></canvas>
+<!-- ================= จัดการ ================= -->
+<div class="page" id="page-manage">
+  <div class="section-title" style="margin-top:34px;">👥 สมาชิกในบ้าน</div>
+  <div id="memberList"></div>
+  <div class="card add-form">
+    <div class="form-row2">
+      <input type="text" id="memName" placeholder="ชื่อ เช่น คุณย่าบุญมี">
+      <select id="memIcon">
+        <option value="👴">👴 ผู้สูงอายุ (ช)</option><option value="👵">👵 ผู้สูงอายุ (ญ)</option>
+        <option value="🧑">🧑 ผู้ใหญ่</option><option value="🧒">🧒 เด็ก</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" id="addMemBtn">+ เพิ่มสมาชิก</button>
   </div>
-  <div class="card chart-card">
-    <h3>🛏 ชั่วโมงการนอนย้อนหลัง 7 วัน</h3>
-    <canvas id="chartSleep" width="640" height="300"></canvas>
-  </div>
-  <div class="report-summary" id="reportSummary"></div>
-</div>
 
-<!-- ================= ตั้งค่า ================= -->
-<div class="page" id="page-settings">
-  <div class="section-title" style="margin-top:34px;">⚙️ ตั้งค่า</div>
+  <div class="section-title">🔇 โหมดเงียบ / กฎการแจ้งเตือน</div>
   <div class="card set-group">
-    <div class="set-row"><label>ชื่อผู้สูงอายุ</label><input id="setName" type="text"></div>
+    <div class="set-row"><label>เริ่มช่วงเงียบ</label><input type="time" id="setQuietStart"></div>
+    <div class="set-row"><label>สิ้นสุดช่วงเงียบ</label><input type="time" id="setQuietEnd"></div>
+    <div class="set-row"><label>เตือนซ้ำสูงสุด (ครั้ง)</label>
+      <select id="setMaxRep"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+  </div>
+  <div class="demo-note" style="margin-top:0;">ช่วงเงียบ: งดเสียงเตือนกิจวัตรทั่วไป แต่เหตุฉุกเฉิน (SOS, สงสัยการล้ม) ยังแจ้งเตือนเสมอ</div>
+
+  <div class="section-title">📞 ผู้ดูแลและเบอร์ฉุกเฉิน</div>
+  <div class="card set-group">
+    <div class="set-row"><label>ชื่อบ้าน</label><input id="setHome" type="text"></div>
     <div class="set-row"><label>เบอร์ลูกหลาน (หลัก)</label><input id="setPhone1" type="tel" placeholder="08x-xxx-xxxx"></div>
     <div class="set-row"><label>เบอร์สำรอง</label><input id="setPhone2" type="tel" placeholder="08x-xxx-xxxx"></div>
     <div class="set-row"><label>โรงพยาบาลใกล้บ้าน</label><input id="setHospital" type="text" placeholder="รพ.ประจำอำเภอ"></div>
   </div>
   <button class="btn btn-primary" style="width:100%;" id="saveSettingsBtn">บันทึกการตั้งค่า</button>
+
+  <div class="section-title">📊 รายงานสัปดาห์นี้</div>
+  <div class="card chart-card">
+    <h3>🚶 ก้าวเดินย้อนหลัง 7 วัน</h3>
+    <canvas id="chartSteps" width="640" height="280"></canvas>
+  </div>
+  <div class="card chart-card">
+    <h3>🛏 ชั่วโมงการนอนย้อนหลัง 7 วัน</h3>
+    <canvas id="chartSleep" width="640" height="280"></canvas>
+  </div>
+  <div id="reportSummary"></div>
+
   <button class="btn btn-outline" style="width:100%; margin-top:10px; border-color:var(--red); color:var(--red);" id="resetBtn">รีเซ็ตข้อมูลสาธิตทั้งหมด</button>
-  <div class="demo-note">SmartLife Guardian Hub · เวอร์ชันสาธิต (MVP)<br>ข้อมูลถูกเก็บไว้ในเครื่องของคุณเท่านั้น</div>
+  <div class="demo-note">SmartLife Guardian Hub · Home Care OS (MVP)<br>ข้อมูลถูกเก็บไว้ในเครื่องของคุณเท่านั้น · ระบบช่วยแจ้งเตือน ไม่ใช่อุปกรณ์การแพทย์</div>
 </div>
 
 <!-- bottom nav -->
 <nav class="bottom-nav">
   <button data-page="home" class="active"><span class="nico">🏠</span>หน้าหลัก</button>
-  <button data-page="meds"><span class="nico">💊</span>ยา</button>
-  <button data-page="alerts"><span class="nbadge" id="alertBadge"></span><span class="nico">🔔</span>แจ้งเตือน</button>
-  <button data-page="report"><span class="nico">📊</span>รายงาน</button>
-  <button data-page="settings"><span class="nico">⚙️</span>ตั้งค่า</button>
+  <button data-page="map"><span class="nico">🗺</span>ผังบ้าน</button>
+  <button data-page="routines"><span class="nbadge" id="rtBadge"></span><span class="nico">✅</span>กิจวัตร</button>
+  <button data-page="alerts"><span class="nbadge" id="alertBadge"></span><span class="nico">🔔</span>เหตุการณ์</button>
+  <button data-page="manage"><span class="nico">⚙️</span>จัดการ</button>
 </nav>
 
 <div id="toast"></div>
@@ -263,70 +345,88 @@
   <div class="modal">
     <div class="m-emoji">🆘</div>
     <h3>ส่งสัญญาณฉุกเฉินแล้ว!</h3>
-    <p id="sosModalText">ระบบกำลังแจ้งเตือนครอบครัวและศูนย์ช่วยเหลือ<br>หากเป็นการกดผิด กดยกเลิกภายใน 10 วินาที</p>
+    <p>ระบบกำลังแจ้งเตือนครอบครัวและศูนย์ช่วยเหลือ<br>หากเป็นการกดผิด กดยกเลิกได้</p>
     <div class="m-actions">
       <button class="btn btn-outline" id="sosCancelBtn">ยกเลิก (กดผิด)</button>
-      <a class="btn btn-primary" id="sosCallBtn" href="tel:1669">📞 โทร 1669 (กู้ชีพ)</a>
+      <a class="btn btn-primary" href="tel:1669">📞 โทร 1669 (กู้ชีพ)</a>
     </div>
+  </div>
+</div>
+
+<!-- Fall-suspect modal -->
+<div class="modal-bg" id="fallModal">
+  <div class="modal">
+    <div class="m-emoji">⚠️</div>
+    <h3>สงสัยการล้ม — โปรดยืนยัน</h3>
+    <p id="fallText">ตรวจพบการเปลี่ยนท่ารวดเร็ว + ระดับตัวต่ำลง + ไม่มีการเคลื่อนไหวต่อเนื่อง</p>
+    <div class="countdown" id="fallCount">30</div>
+    <div class="m-actions">
+      <button class="btn btn-green" id="fallOkBtn">✋ ไม่เป็นไร ปลอดภัยดี</button>
+      <button class="btn btn-primary" style="background:var(--red); box-shadow:0 4px 14px rgba(224,69,58,.35);" id="fallHelpBtn">🆘 ต้องการความช่วยเหลือ</button>
+    </div>
+    <p style="margin:12px 0 0; font-size:.75rem;">หากไม่ตอบภายในเวลาที่กำหนด ระบบจะแจ้งผู้ดูแลอัตโนมัติ</p>
   </div>
 </div>
 
 <script>
 'use strict';
 /* ============================================================
-   SmartLife Guardian Hub — Family App (Demo / MVP)
+   SmartLife Guardian Hub — Home Care OS (MVP v2)
+   สมาชิก + ห้อง/โซน + กิจวัตร 5 สถานะ + โหมดเงียบ + ผังบ้าน
    ข้อมูลทั้งหมดเก็บใน localStorage — ไม่มีเซิร์ฟเวอร์
    ============================================================ */
 
-const STORE_KEY = 'slgh_v1';
+const STORE_KEY = 'slgh_v2';
 const THAI_DAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+const pad = n => String(n).padStart(2, '0');
+const dateStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const toMin = s => { const p = s.split(':'); return (+p[0]) * 60 + (+p[1]); };
 
-/* ---------- state ---------- */
+/* ---------- default state ---------- */
 function defaultState() {
-  const today = new Date();
-  const week = [];
+  const today = new Date(); const week = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(today); d.setDate(d.getDate() - i);
-    week.push({
-      date: d.toISOString().slice(0, 10),
-      day: THAI_DAYS[d.getDay()],
-      steps: 2400 + Math.floor(Math.random() * 1800),
-      sleep: +(6.2 + Math.random() * 2).toFixed(1),
-      medsTaken: i === 0 ? 0 : (Math.random() > 0.15 ? 3 : 2),
-      medsTotal: 3,
-      falls: 0
-    });
+    week.push({ day: THAI_DAYS[d.getDay()], steps: 2400 + Math.floor(Math.random() * 1800),
+      sleep: +(6.2 + Math.random() * 2).toFixed(1), routinesDone: i === 0 ? 0 : (Math.random() > .15 ? 4 : 3), routinesTotal: 4, falls: 0 });
   }
+  const now = Date.now();
   return {
-    settings: { name: 'คุณพ่อสมชาย', phone1: '', phone2: '', hospital: '' },
-    meds: [
-      { id: 1, name: 'ยาลดความดัน', time: 'morning', done: false },
-      { id: 2, name: 'ยาเบาหวาน', time: 'morning', done: false },
-      { id: 3, name: 'วิตามินรวม', time: 'noon', done: false },
-      { id: 4, name: 'ยาลดไขมัน', time: 'evening', done: false }
+    settings: { home: 'บ้านคุณสมชาย', phone1: '', phone2: '', hospital: '',
+      quietStart: '22:00', quietEnd: '06:00', maxRep: 2 },
+    members: [
+      { id: 'm1', name: 'คุณพ่อสมชาย', icon: '👴' },
+      { id: 'm2', name: 'คุณแม่มาลี', icon: '👵' },
+      { id: 'm3', name: 'น้องพิมพ์', icon: '🧒' }
     ],
-    alerts: [
-      { icon: '✅', cls: 'ok', title: 'ระบบเริ่มทำงาน', detail: 'เซนเซอร์ทั้ง 4 จุดออนไลน์', time: Date.now() - 3600e3, unread: false }
+    rooms: [
+      { id: 'r1', name: 'ห้องนอน', icon: '🛏' },
+      { id: 'r2', name: 'ห้องนั่งเล่น', icon: '🛋' },
+      { id: 'r3', name: 'ห้องน้ำ', icon: '🚽' },
+      { id: 'r4', name: 'ห้องครัว', icon: '🍳' }
     ],
-    week,
-    lastMovement: Date.now(),
-    status: 'ok'   /* ok | warn | alert */
+    presence: { m1: { room: 'r2', since: now }, m2: { room: 'r4', since: now }, m3: { room: null, since: now } },
+    routines: [
+      { id: 1, memberId: 'm1', title: 'กินยาความดัน (เช้า)', time: '08:00', graceMin: 30, confirm: 'button', notify: 'ลูกหลาน' },
+      { id: 2, memberId: 'm1', title: 'กินยาเบาหวาน (เที่ยง)', time: '11:00', graceMin: 30, confirm: 'button', notify: 'ลูกหลาน' },
+      { id: 3, memberId: 'm2', title: 'เดินออกกำลังกาย', time: '16:00', graceMin: 60, confirm: 'voice', notify: 'ผู้ดูแล' },
+      { id: 4, memberId: 'm3', title: 'ไปโรงเรียน', time: '07:30', graceMin: 30, confirm: 'button', notify: 'ผู้ปกครอง' }
+    ].map(r => Object.assign(r, { date: '', reminds: 0, confirmedAt: null, confirmedBy: '', escalated: false, lastState: '' })),
+    events: [{ icon: '✅', cls: 'ok', title: 'ระบบเริ่มทำงาน', detail: 'เซนเซอร์ทั้ง 4 โซนออนไลน์', time: now - 3600e3, unread: false }],
+    week, status: 'ok', lastMovement: now, bathWarned: {}
   };
 }
 
 let S;
-try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || defaultState(); }
-catch (e) { S = defaultState(); }
-if (!S.settings || !S.week) S = defaultState();
-
+try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || defaultState(); } catch (e) { S = defaultState(); }
+if (!S.members || !S.rooms || !S.routines) S = defaultState();
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
 
-/* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
-function fmtTime(ts) {
-  const d = new Date(ts);
-  return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
-}
+const member = id => S.members.find(m => m.id === id) || { name: '(ลบแล้ว)', icon: '❓' };
+const room = id => S.rooms.find(r => r.id === id);
+
 function timeAgo(ts) {
   const m = Math.floor((Date.now() - ts) / 60000);
   if (m < 1) return 'เมื่อสักครู่';
@@ -337,239 +437,489 @@ function timeAgo(ts) {
 }
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
-}
-function todayEntry() { return S.week[S.week.length - 1]; }
-
-/* ---------- navigation ---------- */
-document.querySelectorAll('.bottom-nav button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    $('page-' + btn.dataset.page).classList.add('active');
-    if (btn.dataset.page === 'alerts') {
-      S.alerts.forEach(a => a.unread = false); save(); renderBadge();
-    }
-    if (btn.dataset.page === 'report') renderReport();
-  });
-});
-
-/* ---------- greeting ---------- */
-(function greet() {
-  const h = new Date().getHours();
-  const g = h < 12 ? 'สวัสดีตอนเช้า 🌤' : h < 17 ? 'สวัสดีตอนบ่าย ☀️' : 'สวัสดีตอนเย็น 🌙';
-  $('greeting').textContent = g;
-})();
-
-/* ---------- status ---------- */
-const STATUS_MAP = {
-  ok:    { emoji: '💚', text: 'ทุกอย่างปกติ', cls: 'status-ok' },
-  warn:  { emoji: '⚠️', text: 'ควรตรวจสอบ', cls: 'status-warn' },
-  alert: { emoji: '🚨', text: 'เหตุฉุกเฉิน!', cls: 'status-alert' }
-};
-function setStatus(st, sub) {
-  S.status = st; save();
-  const m = STATUS_MAP[st];
-  const card = $('statusCard');
-  card.className = 'card status-card ' + m.cls;
-  $('statusEmoji').textContent = m.emoji;
-  $('statusText').textContent = m.text;
-  if (sub) $('statusSub').textContent = sub;
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2800);
 }
 
-/* ---------- alerts ---------- */
-function addAlert(icon, cls, title, detail) {
-  S.alerts.unshift({ icon, cls, title, detail, time: Date.now(), unread: true });
-  if (S.alerts.length > 50) S.alerts.length = 50;
-  save(); renderAlerts(); renderBadge(); renderHomeFeed();
+/* ---------- โหมดเงียบ ---------- */
+function isQuiet() {
+  const n = nowMin(), s = toMin(S.settings.quietStart), e = toMin(S.settings.quietEnd);
+  return s <= e ? (n >= s && n < e) : (n >= s || n < e);
 }
-function renderBadge() {
-  const n = S.alerts.filter(a => a.unread).length;
-  const b = $('alertBadge');
-  b.style.display = n ? 'flex' : 'none';
-  b.textContent = n;
-}
+function renderQuietPill() { $('quietPill').classList.toggle('on', isQuiet()); }
+
+/* ---------- เหตุการณ์ (Event log) ---------- */
 const CLS_BG = { ok: 'var(--green-light)', warn: 'var(--amber-light)', alert: 'var(--red-light)', info: 'var(--blue-light)' };
+function addEvent(icon, cls, title, detail, urgent) {
+  const quiet = isQuiet() && !urgent;
+  if (quiet) detail += ' · 🔇 โหมดเงียบ (ไม่ส่งเสียง)';
+  S.events.unshift({ icon, cls, title, detail, time: Date.now(), unread: true });
+  if (S.events.length > 80) S.events.length = 80;
+  save(); renderEvents(); renderBadges(); renderHomeFeed();
+  if (!quiet && navigator.vibrate && (cls === 'alert')) navigator.vibrate([300, 100, 300]);
+  return quiet;
+}
 function feedItemHTML(a) {
   return '<div class="card feed-item">' +
     '<div class="fi-ico" style="background:' + (CLS_BG[a.cls] || CLS_BG.info) + '">' + a.icon + '</div>' +
     '<div class="fi-body"><b>' + a.title + '</b><span>' + a.detail + '</span></div>' +
     '<div class="fi-time">' + timeAgo(a.time) + '</div></div>';
 }
-function renderAlerts() {
-  const f = $('alertFeed');
-  f.innerHTML = S.alerts.length
-    ? S.alerts.map(feedItemHTML).join('')
-    : '<div class="card" style="text-align:center; color:var(--ink-soft);">ยังไม่มีการแจ้งเตือน</div>';
+function renderEvents() {
+  $('alertFeed').innerHTML = S.events.length ? S.events.map(feedItemHTML).join('')
+    : '<div class="card" style="text-align:center; color:var(--ink-soft);">ยังไม่มีเหตุการณ์</div>';
 }
-function renderHomeFeed() {
-  $('homeFeed').innerHTML = S.alerts.slice(0, 4).map(feedItemHTML).join('');
-}
+function renderHomeFeed() { $('homeFeed').innerHTML = S.events.slice(0, 4).map(feedItemHTML).join(''); }
 $('clearAlertsBtn').addEventListener('click', () => {
-  S.alerts = []; save(); renderAlerts(); renderBadge(); renderHomeFeed(); toast('ล้างการแจ้งเตือนแล้ว');
+  S.events = []; save(); renderEvents(); renderBadges(); renderHomeFeed(); toast('ล้างประวัติแล้ว');
 });
 
-/* ---------- home stats ---------- */
-function renderHome() {
-  const t = todayEntry();
-  $('stSteps').innerHTML = t.steps.toLocaleString() + ' <small>ก้าว</small>';
-  $('stSleep').innerHTML = t.sleep + ' <small>ชม.</small>';
-  const done = S.meds.filter(m => m.done).length;
-  $('stMeds').innerHTML = done + '<small>/' + S.meds.length + ' รายการ</small>';
-  $('elderName').textContent = S.settings.name;
-  $('statusSub').textContent = 'ตรวจพบการเคลื่อนไหวล่าสุด ' + timeAgo(S.lastMovement);
+/* ---------- สถานะรวม ---------- */
+const STATUS_MAP = {
+  ok: { emoji: '💚', text: 'ทุกอย่างปกติ', cls: 'status-ok' },
+  warn: { emoji: '⚠️', text: 'ควรตรวจสอบ', cls: 'status-warn' },
+  alert: { emoji: '🚨', text: 'เหตุฉุกเฉิน!', cls: 'status-alert' }
+};
+function setStatus(st, sub) {
+  S.status = st; save();
+  const m = STATUS_MAP[st];
+  $('statusCard').className = 'card status-card ' + m.cls;
+  $('statusEmoji').textContent = m.emoji;
+  $('statusText').textContent = m.text;
+  if (sub) $('statusSub').textContent = sub;
 }
 
-/* ---------- medications ---------- */
-const TIME_GROUPS = [
-  { key: 'morning', label: '🌅 ยาเช้า (08:00)' },
-  { key: 'noon', label: '☀️ ยากลางวัน (12:00)' },
-  { key: 'evening', label: '🌙 ยาเย็น (18:00)' }
-];
-function renderMeds() {
-  const list = $('medList');
-  list.innerHTML = '';
-  TIME_GROUPS.forEach(g => {
-    const meds = S.meds.filter(m => m.time === g.key);
-    if (!meds.length) return;
-    const wrap = document.createElement('div');
-    wrap.className = 'med-group';
-    wrap.innerHTML = '<div style="font-size:.85rem; font-weight:600; color:var(--ink-soft); margin:0 4px 8px;">' + g.label + '</div>';
-    meds.forEach(m => {
-      const el = document.createElement('div');
-      el.className = 'card med-item' + (m.done ? ' done' : '');
-      el.innerHTML =
-        '<div class="med-ico">💊</div>' +
-        '<div class="med-body"><b>' + m.name + '</b><span>' + (m.done ? 'กินแล้ว ✓' : 'ยังไม่ได้กิน') + '</span></div>' +
-        '<button class="med-check" data-act="toggle">✓</button>' +
-        '<button class="med-del" data-act="del">🗑</button>';
-      el.querySelector('[data-act="toggle"]').addEventListener('click', () => {
-        m.done = !m.done; save(); renderMeds(); renderHome();
-        if (m.done) {
-          toast('บันทึก: กินยา "' + m.name + '" แล้ว ✓');
-          addAlert('💊', 'ok', 'กินยาเรียบร้อย', S.settings.name + ' กินยา "' + m.name + '" แล้ว');
-          todayEntry().medsTaken = S.meds.filter(x => x.done).length; save();
-        }
-      });
-      el.querySelector('[data-act="del"]').addEventListener('click', () => {
-        S.meds = S.meds.filter(x => x.id !== m.id); save(); renderMeds(); renderHome();
-        toast('ลบรายการยาแล้ว');
-      });
-      wrap.appendChild(el);
-    });
-    list.appendChild(wrap);
+/* ---------- กิจวัตร: 5 สถานะ ---------- */
+const RT_STATES = {
+  pending:  { label: 'ยังไม่ถึงเวลา', badge: 'badge-info', ico: '🕐' },
+  reminded: { label: 'เตือนแล้ว', badge: 'badge-warn', ico: '🔔' },
+  waiting:  { label: 'กำลังรอยืนยัน', badge: 'badge-warn', ico: '⏳' },
+  done:     { label: 'ยืนยันแล้ว', badge: 'badge-ok', ico: '✅' },
+  overdue:  { label: 'เกินกำหนด', badge: 'badge-alert', ico: '🚨' }
+};
+function routineState(r) {
+  if (r.confirmedAt) return 'done';
+  const t = toMin(r.time), n = nowMin();
+  if (n < t) return 'pending';
+  const dt = n - t;
+  if (dt <= r.graceMin) return r.reminds >= 2 ? 'waiting' : 'reminded';
+  return 'overdue';
+}
+
+/* เครื่องยนต์กิจวัตร: ประเมินทุก 20 วิ สร้างการเตือน/แจ้งผู้ดูแลตามกฎ */
+function tickRoutines(silent) {
+  const today = dateStr();
+  let changed = false;
+  S.routines.forEach(r => {
+    if (r.date !== today) {   /* รีเซ็ตรายวัน */
+      r.date = today; r.reminds = 0; r.confirmedAt = null; r.confirmedBy = ''; r.escalated = false; r.lastState = '';
+      changed = true;
+    }
+    const st = routineState(r);
+    const m = member(r.memberId);
+    if (!silent) {
+      const dt = nowMin() - toMin(r.time);
+      if (st === 'reminded' && r.reminds === 0) {
+        r.reminds = 1;
+        addEvent('🔔', 'warn', 'เตือนกิจวัตร: ' + r.title,
+          'ถึงเวลาของ' + m.name + ' (' + r.time + ' ผ่อนผัน ' + r.graceMin + ' นาที)');
+      } else if ((st === 'reminded' || st === 'waiting') && r.reminds === 1 &&
+                 S.settings.maxRep >= 2 && dt >= Math.ceil(r.graceMin / 2)) {
+        r.reminds = 2;
+        addEvent('🔁', 'warn', 'เตือนซ้ำ: ' + r.title, m.name + ' ยังไม่ยืนยัน (เตือนครั้งที่ 2)');
+      }
+      if (st === 'overdue' && !r.escalated) {
+        r.escalated = true;
+        addEvent('📣', 'alert', 'เกินกำหนด: ' + r.title,
+          m.name + ' ไม่ยืนยันภายใน ' + r.graceMin + ' นาที → แจ้ง' + r.notify + 'แล้ว', true);
+        if (S.status === 'ok') setStatus('warn', 'มีกิจวัตรเกินกำหนด — ' + r.title);
+      }
+    }
+    if (r.lastState !== st) { r.lastState = st; changed = true; }
   });
-  if (!S.meds.length) list.innerHTML = '<div class="card" style="text-align:center; color:var(--ink-soft);">ยังไม่มีรายการยา — เพิ่มด้านล่าง</div>';
+  if (changed) { save(); renderRoutines(); renderHome(); renderBadges(); }
 }
-$('addMedBtn').addEventListener('click', () => {
-  const name = $('medName').value.trim();
-  if (!name) { toast('กรุณาใส่ชื่อยา'); return; }
-  S.meds.push({ id: Date.now(), name, time: $('medTime').value, done: false });
-  save(); $('medName').value = ''; renderMeds(); renderHome(); toast('เพิ่มยา "' + name + '" แล้ว');
+
+const CONFIRM_LABEL = { button: 'กดปุ่ม', voice: 'พูดตอบ', caregiver: 'ผู้ดูแลยืนยันแทน' };
+function renderRoutines() {
+  const list = $('routineList');
+  const sorted = S.routines.slice().sort((a, b) => toMin(a.time) - toMin(b.time));
+  list.innerHTML = sorted.length ? '' : '<div class="card" style="text-align:center; color:var(--ink-soft);">ยังไม่มีกิจวัตร — เพิ่มด้านล่าง</div>';
+  sorted.forEach(r => {
+    const st = routineState(r), meta = RT_STATES[st], m = member(r.memberId);
+    const el = document.createElement('div');
+    el.className = 'card rt-card st-' + st;
+    el.innerHTML =
+      '<div class="rt-head"><span class="rt-ico">' + meta.ico + '</span>' +
+      '<div class="rt-t"><b>' + r.title + '</b>' +
+      '<span>' + m.icon + ' ' + m.name + ' · ' + r.time + ' น. · ผ่อนผัน ' + r.graceMin + ' นาที · ยืนยันโดย' + CONFIRM_LABEL[r.confirm] +
+      (st === 'done' ? ' · ✓ ' + r.confirmedBy : ' · เกินกำหนดแจ้ง' + r.notify) + '</span></div>' +
+      '<span class="badge ' + meta.badge + '">' + meta.label + '</span>' +
+      '<button class="rt-del" data-act="del">🗑</button></div>' +
+      (st !== 'done' && st !== 'pending'
+        ? '<div class="rt-actions">' +
+          '<button class="btn btn-green" data-act="ok">✓ ยืนยัน (' + CONFIRM_LABEL[r.confirm] + ')</button>' +
+          '<button class="btn btn-outline" data-act="care">👨‍⚕️ ผู้ดูแลยืนยันแทน</button></div>'
+        : st === 'pending'
+        ? '<div class="rt-actions"><button class="btn btn-outline" data-act="ok">✓ ทำก่อนเวลา</button></div>' : '');
+    el.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', () => {
+      const act = btn.dataset.act;
+      if (act === 'del') {
+        S.routines = S.routines.filter(x => x.id !== r.id);
+        save(); renderRoutines(); renderHome(); renderBadges(); toast('ลบกิจวัตรแล้ว'); return;
+      }
+      r.confirmedAt = Date.now();
+      r.confirmedBy = act === 'care' ? 'ผู้ดูแลยืนยันแทน' : (r.confirm === 'voice' ? 'พูดตอบ' : 'กดปุ่มยืนยัน');
+      addEvent('✅', 'ok', 'ยืนยันกิจวัตร: ' + r.title, m.name + ' — ' + r.confirmedBy + ' เวลา ' +
+        pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()));
+      const t = todayWeek(); t.routinesDone = S.routines.filter(x => x.confirmedAt).length; t.routinesTotal = S.routines.length;
+      save(); renderRoutines(); renderHome(); renderBadges();
+      toast('บันทึกการยืนยัน "' + r.title + '" ✓');
+      if (!S.routines.some(x => routineState(x) === 'overdue') && S.status === 'warn') setStatus('ok', 'กิจวัตรกลับมาเป็นปกติ');
+    }));
+    list.appendChild(el);
+  });
+}
+function todayWeek() { return S.week[S.week.length - 1]; }
+
+function renderMemberSelect() {
+  $('rtMember').innerHTML = S.members.map(m => '<option value="' + m.id + '">' + m.icon + ' ' + m.name + '</option>').join('');
+}
+$('addRtBtn').addEventListener('click', () => {
+  const title = $('rtTitle').value.trim();
+  if (!title) { toast('กรุณาใส่ชื่อกิจกรรม'); return; }
+  S.routines.push({ id: Date.now(), memberId: $('rtMember').value, title, time: $('rtTime').value || '08:00',
+    graceMin: +$('rtGrace').value, confirm: $('rtConfirm').value, notify: $('rtNotify').value.trim() || 'ผู้ดูแล',
+    date: dateStr(), reminds: 0, confirmedAt: null, confirmedBy: '', escalated: false, lastState: '' });
+  save(); $('rtTitle').value = ''; renderRoutines(); renderHome(); renderBadges();
+  toast('เพิ่มกิจวัตร "' + title + '" แล้ว');
 });
 
-/* ---------- report charts (วาดเองด้วย canvas ไม่ใช้ library) ---------- */
-function drawBarChart(canvasId, values, labels, color, unit) {
+/* ---------- ผังบ้าน ---------- */
+function bathroomId() { const r = S.rooms.find(x => x.icon === '🚽' || x.name.indexOf('น้ำ') >= 0); return r ? r.id : null; }
+function renderMap() {
+  const list = $('roomList');
+  list.innerHTML = '';
+  S.rooms.forEach(rm => {
+    const occupants = S.members.filter(m => S.presence[m.id] && S.presence[m.id].room === rm.id);
+    const isBath = rm.id === bathroomId();
+    let warnText = '';
+    occupants.forEach(m => {
+      const mins = Math.floor((Date.now() - S.presence[m.id].since) / 60000);
+      if (isBath && mins >= 25) warnText = '⚠️ อยู่นาน ' + mins + ' นาที — ควรตรวจสอบ';
+    });
+    const el = document.createElement('div');
+    el.className = 'card room-card' + (warnText ? ' warn' : occupants.length ? '' : ' empty-room');
+    el.innerHTML =
+      '<div class="room-ico">' + rm.icon + '</div>' +
+      '<div class="room-body"><b>' + rm.name + '</b>' +
+      '<div class="room-count">' + (occupants.length ? 'พบ ' + occupants.length + ' คน' +
+        (occupants.length > 1 ? ' — การระบุชื่อเป็นการคาดการณ์' : '') : 'ว่าง — ไม่พบการเคลื่อนไหว') + '</div>' +
+      (occupants.length ? '<div class="chips">' + occupants.map(m =>
+        '<span class="chip">' + m.icon + ' คาดว่า: ' + m.name + ' · ' +
+        Math.floor((Date.now() - S.presence[m.id].since) / 60000) + ' นาที</span>').join('') + '</div>' : '') +
+      (warnText ? '<div class="room-warn-text">' + warnText + '</div>' : '') +
+      '</div><button class="room-del">🗑</button>';
+    el.querySelector('.room-del').addEventListener('click', () => {
+      S.rooms = S.rooms.filter(x => x.id !== rm.id);
+      Object.keys(S.presence).forEach(k => { if (S.presence[k].room === rm.id) S.presence[k] = { room: null, since: Date.now() }; });
+      save(); renderMap(); renderHome(); toast('ลบห้องแล้ว');
+    });
+    list.appendChild(el);
+  });
+  const outside = S.members.filter(m => !S.presence[m.id] || S.presence[m.id].room === null);
+  $('outsideCard').innerHTML = outside.length
+    ? '<div class="card room-card empty-room"><div class="room-ico">🚪</div><div class="room-body"><b>นอกบ้าน</b>' +
+      '<div class="chips">' + outside.map(m => '<span class="chip outside">' + m.icon + ' ' + m.name + '</span>').join('') + '</div></div></div>'
+    : '';
+}
+$('addRoomBtn').addEventListener('click', () => {
+  const name = $('roomName').value.trim();
+  if (!name) { toast('กรุณาใส่ชื่อห้อง'); return; }
+  S.rooms.push({ id: 'r' + Date.now(), name, icon: $('roomIcon').value });
+  save(); $('roomName').value = ''; renderMap(); toast('เพิ่มห้อง "' + name + '" แล้ว');
+});
+
+/* ตรวจอยู่ห้องน้ำนานเกิน (ทุก tick) */
+function checkBathroom(silent) {
+  const bid = bathroomId(); if (!bid) return;
+  S.members.forEach(m => {
+    const p = S.presence[m.id];
+    if (p && p.room === bid) {
+      const mins = Math.floor((Date.now() - p.since) / 60000);
+      if (mins >= 25 && !S.bathWarned[m.id] && !silent) {
+        S.bathWarned[m.id] = true;
+        addEvent('🚽', 'warn', 'อยู่ห้องน้ำนานผิดปกติ', 'คาดว่า: ' + m.name + ' อยู่นาน ' + mins + ' นาที — ควรโทรตรวจสอบ', true);
+        if (S.status === 'ok') setStatus('warn', 'พบการอยู่ห้องน้ำนานผิดปกติ');
+        save();
+      }
+    } else { delete S.bathWarned[m.id]; }
+  });
+}
+
+/* ---------- สมาชิก ---------- */
+function renderMembers() {
+  const list = $('memberList');
+  list.innerHTML = '';
+  S.members.forEach(m => {
+    const p = S.presence[m.id];
+    const loc = p && p.room ? (room(p.room) ? room(p.room).icon + ' ' + room(p.room).name : '—') : '🚪 นอกบ้าน';
+    const el = document.createElement('div');
+    el.className = 'card member-item';
+    el.innerHTML = '<span class="m-ico">' + m.icon + '</span>' +
+      '<div class="m-body"><b>' + m.name + '</b><span>ตำแหน่งล่าสุด (คาดการณ์): ' + loc +
+      ' · กิจวัตร ' + S.routines.filter(r => r.memberId === m.id).length + ' รายการ</span></div>' +
+      '<button class="rt-del">🗑</button>';
+    el.querySelector('.rt-del').addEventListener('click', () => {
+      if (!confirm('ลบ ' + m.name + ' และกิจวัตรของเขาทั้งหมด?')) return;
+      S.members = S.members.filter(x => x.id !== m.id);
+      S.routines = S.routines.filter(r => r.memberId !== m.id);
+      delete S.presence[m.id];
+      save(); renderMembers(); renderMemberSelect(); renderRoutines(); renderMap(); renderHome(); renderBadges();
+    });
+    list.appendChild(el);
+  });
+}
+$('addMemBtn').addEventListener('click', () => {
+  const name = $('memName').value.trim();
+  if (!name) { toast('กรุณาใส่ชื่อสมาชิก'); return; }
+  const id = 'm' + Date.now();
+  S.members.push({ id, name, icon: $('memIcon').value });
+  S.presence[id] = { room: null, since: Date.now() };
+  save(); $('memName').value = '';
+  renderMembers(); renderMemberSelect(); renderMap(); renderHome(); toast('เพิ่ม ' + name + ' แล้ว');
+});
+
+/* ---------- หน้าหลัก ---------- */
+function renderHome() {
+  const done = S.routines.filter(r => routineState(r) === 'done').length;
+  $('stRoutine').innerHTML = done + '<small>/' + S.routines.length + ' ยืนยันแล้ว</small>';
+  const inHome = S.members.filter(m => S.presence[m.id] && S.presence[m.id].room !== null).length;
+  $('stHome').innerHTML = inHome + '<small>/' + S.members.length + ' คน</small>';
+  const occupied = S.rooms.filter(rm => S.members.some(m => S.presence[m.id] && S.presence[m.id].room === rm.id)).length;
+  $('stRooms').innerHTML = occupied + '<small>/' + S.rooms.length + ' ห้อง</small>';
+  $('homeLabel').textContent = S.settings.home + ' · Home Care OS';
+  $('statusSub').textContent = S.status === 'ok' ? 'ตรวจพบการเคลื่อนไหวล่าสุด ' + timeAgo(S.lastMovement) : $('statusSub').textContent;
+
+  /* กิจวัตรถัดไป 3 รายการ */
+  const up = S.routines.slice().sort((a, b) => toMin(a.time) - toMin(b.time))
+    .filter(r => routineState(r) !== 'done').slice(0, 3);
+  $('upcomingList').innerHTML = up.length ? up.map(r => {
+    const st = routineState(r), meta = RT_STATES[st], m = member(r.memberId);
+    return '<div class="card feed-item"><div class="fi-ico" style="background:' +
+      (st === 'overdue' ? CLS_BG.alert : st === 'pending' ? CLS_BG.info : CLS_BG.warn) + '">' + meta.ico + '</div>' +
+      '<div class="fi-body"><b>' + r.time + ' — ' + r.title + '</b><span>' + m.icon + ' ' + m.name + '</span></div>' +
+      '<span class="badge ' + meta.badge + '">' + meta.label + '</span></div>';
+  }).join('') : '<div class="card" style="text-align:center; color:var(--ink-soft); font-size:.88rem;">🎉 กิจวัตรวันนี้ครบทุกรายการแล้ว</div>';
+}
+
+function renderBadges() {
+  const nAlert = S.events.filter(a => a.unread).length;
+  $('alertBadge').style.display = nAlert ? 'flex' : 'none';
+  $('alertBadge').textContent = nAlert;
+  const nRt = S.routines.filter(r => ['reminded', 'waiting', 'overdue'].indexOf(routineState(r)) >= 0).length;
+  $('rtBadge').style.display = nRt ? 'flex' : 'none';
+  $('rtBadge').textContent = nRt;
+}
+
+/* ---------- navigation ---------- */
+function gotoPage(name) {
+  document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $('page-' + name).classList.add('active');
+  if (name === 'alerts') { S.events.forEach(a => a.unread = false); save(); renderBadges(); }
+  if (name === 'manage') renderReport();
+  if (name === 'map') renderMap();
+  if (name === 'routines') renderRoutines();
+}
+document.querySelectorAll('.bottom-nav button').forEach(btn =>
+  btn.addEventListener('click', () => gotoPage(btn.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(btn =>
+  btn.addEventListener('click', () => gotoPage(btn.dataset.goto)));
+
+(function greet() {
+  const h = new Date().getHours();
+  $('greeting').textContent = h < 12 ? 'สวัสดีตอนเช้า 🌤' : h < 17 ? 'สวัสดีตอนบ่าย ☀️' : 'สวัสดีตอนเย็น 🌙';
+})();
+
+/* ---------- SOS ---------- */
+$('sosBtn').addEventListener('click', () => {
+  $('sosModal').classList.add('show');
+  setStatus('alert', 'มีการกดปุ่มฉุกเฉิน SOS');
+  addEvent('🆘', 'alert', 'กดปุ่มฉุกเฉิน SOS!', 'กำลังแจ้ง ' + (S.settings.phone1 || 'ครอบครัว') + ' และศูนย์ช่วยเหลือ', true);
+});
+$('sosCancelBtn').addEventListener('click', () => {
+  $('sosModal').classList.remove('show');
+  setStatus('ok', 'ยกเลิกการแจ้งเหตุแล้ว — ทุกอย่างปกติ');
+  addEvent('✅', 'ok', 'ยกเลิก SOS', 'ผู้ใช้ยืนยันว่าเป็นการกดผิด');
+});
+
+/* ---------- สงสัยการล้ม: ถามยืนยัน → ไม่ตอบ → แจ้งผู้ดูแล ---------- */
+let fallTimer = null, fallSec = 30;
+function suspectFall(where, who) {
+  $('fallText').textContent = 'ตรวจพบการเปลี่ยนท่ารวดเร็ว + ระดับตัวต่ำลง + ไม่มีการเคลื่อนไหวต่อเนื่อง ที่' +
+    where + ' (คาดว่า: ' + who + ')';
+  fallSec = 30; $('fallCount').textContent = fallSec;
+  $('fallModal').classList.add('show');
+  setStatus('warn', 'สงสัยการล้มที่' + where + ' — รอการยืนยัน');
+  addEvent('⚠️', 'warn', 'สงสัยการล้ม — รอยืนยัน', where + ' · คาดว่า: ' + who + ' · ระบบกำลังถามยืนยันด้วยเสียง', true);
+  if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
+  clearInterval(fallTimer);
+  fallTimer = setInterval(() => {
+    fallSec--; $('fallCount').textContent = fallSec;
+    if (fallSec <= 0) {
+      clearInterval(fallTimer);
+      $('fallModal').classList.remove('show');
+      setStatus('alert', 'ไม่มีการตอบกลับ — แจ้งผู้ดูแลแล้ว');
+      addEvent('🚨', 'alert', 'ไม่ตอบกลับภายใน 30 วินาที!', 'ยกระดับเป็นเหตุฉุกเฉิน → แจ้งครอบครัว ' +
+        (S.settings.phone1 || '') + ' และศูนย์ผู้ดูแลทันที', true);
+      todayWeek().falls++; save();
+    }
+  }, 1000);
+}
+$('fallOkBtn').addEventListener('click', () => {
+  clearInterval(fallTimer); $('fallModal').classList.remove('show');
+  setStatus('ok', 'ผู้ใช้ยืนยันว่าปลอดภัย');
+  addEvent('✅', 'ok', 'ยืนยันปลอดภัย', 'ผู้ใช้ตอบ "ไม่เป็นไร" — ยกเลิกการแจ้งเตือน');
+});
+$('fallHelpBtn').addEventListener('click', () => {
+  clearInterval(fallTimer); $('fallModal').classList.remove('show');
+  setStatus('alert', 'ผู้ใช้ขอความช่วยเหลือ!');
+  addEvent('🆘', 'alert', 'ขอความช่วยเหลือ!', 'ผู้ใช้ยืนยันต้องการความช่วยเหลือ → แจ้งครอบครัวและศูนย์ผู้ดูแลทันที', true);
+  todayWeek().falls++; save();
+});
+
+/* ---------- จำลอง 5 สถานการณ์ทดสอบมาตรฐาน ---------- */
+let simIdx = 0;
+const SIM_STEPS = [
+  function () {  /* 1) พ่อเข้าห้องนั่งเล่น */
+    const m = S.members[0], rm = S.rooms.find(r => r.icon === '🛋') || S.rooms[0];
+    if (m) { S.presence[m.id] = { room: rm.id, since: Date.now() }; S.lastMovement = Date.now(); }
+    addEvent('🚶', 'ok', 'ทดสอบ 1: ตรวจพบการเข้าพื้นที่', rm.name + ' · พบ 1 คน (คาดว่า: ' + (m ? m.name : '-') + ')');
+    setStatus('ok', 'การเคลื่อนไหวปกติ'); save(); renderMap(); renderHome();
+  },
+  function () {  /* 2) พ่อยืนยันกิจวัตร */
+    const r = S.routines.find(x => !x.confirmedAt);
+    if (r) {
+      r.confirmedAt = Date.now(); r.confirmedBy = 'กดปุ่มยืนยัน';
+      addEvent('✅', 'ok', 'ทดสอบ 2: ยืนยันกิจวัตร', member(r.memberId).name + ' ยืนยัน "' + r.title + '" ด้วยการกดปุ่ม');
+    } else addEvent('✅', 'ok', 'ทดสอบ 2: ยืนยันกิจวัตร', 'กิจวัตรทั้งหมดยืนยันแล้ว');
+    save(); renderRoutines(); renderHome(); renderBadges();
+  },
+  function () {  /* 3) ไม่ยืนยัน → เกินกำหนด → แจ้งผู้ดูแล */
+    const r = S.routines.find(x => !x.confirmedAt);
+    if (r) {
+      const past = nowMin() - r.graceMin - 5;
+      r.time = pad(Math.floor(Math.max(0, past) / 60)) + ':' + pad(Math.max(0, past) % 60);
+      r.reminds = 2; r.escalated = false;
+      tickRoutines(false);
+      toast('ทดสอบ 3: "' + r.title + '" เกินกำหนด → แจ้ง' + r.notify);
+    } else addEvent('📣', 'warn', 'ทดสอบ 3: ข้าม', 'ไม่มีกิจวัตรค้างให้ทดสอบ — รีเซ็ตข้อมูลเพื่อทดสอบใหม่');
+  },
+  function () {  /* 4) พบ 2 คนในห้อง */
+    const rm = S.rooms.find(r => r.icon === '🛋') || S.rooms[0];
+    const m1 = S.members[0], m2 = S.members[1];
+    if (m1) S.presence[m1.id] = { room: rm.id, since: Date.now() };
+    if (m2) S.presence[m2.id] = { room: rm.id, since: Date.now() };
+    addEvent('👥', 'info', 'ทดสอบ 4: พบคน 2 คนใน' + rm.name,
+      'คาดว่า: ' + (m1 ? m1.name : '') + ' + ' + (m2 ? m2.name : '') + ' — ระบบถามยืนยันตัวตน (การระบุชื่อเป็นการคาดการณ์)');
+    save(); renderMap(); renderHome();
+  },
+  function () {  /* 5) สงสัยการล้ม */
+    const bid = bathroomId();
+    suspectFall(bid && room(bid) ? room(bid).name : 'ห้องน้ำ', S.members[0] ? S.members[0].name : 'ผู้สูงอายุ');
+  }
+];
+$('simulateBtn').addEventListener('click', () => {
+  SIM_STEPS[simIdx % SIM_STEPS.length]();
+  simIdx++;
+  $('simNote').innerHTML = 'สถานการณ์ทดสอบถัดไป: <b>' +
+    ['1) เข้าห้อง', '2) ยืนยันกิจวัตร', '3) ไม่ยืนยัน→แจ้งผู้ดูแล', '4) พบ 2 คน', '5) สงสัยการล้ม'][simIdx % 5] + '</b>';
+});
+
+/* ---------- ตั้งค่า ---------- */
+function renderSettings() {
+  $('setHome').value = S.settings.home;
+  $('setPhone1').value = S.settings.phone1;
+  $('setPhone2').value = S.settings.phone2;
+  $('setHospital').value = S.settings.hospital;
+  $('setQuietStart').value = S.settings.quietStart;
+  $('setQuietEnd').value = S.settings.quietEnd;
+  $('setMaxRep').value = S.settings.maxRep;
+}
+$('saveSettingsBtn').addEventListener('click', () => {
+  S.settings.home = $('setHome').value.trim() || 'บ้านของฉัน';
+  S.settings.phone1 = $('setPhone1').value.trim();
+  S.settings.phone2 = $('setPhone2').value.trim();
+  S.settings.hospital = $('setHospital').value.trim();
+  S.settings.quietStart = $('setQuietStart').value || '22:00';
+  S.settings.quietEnd = $('setQuietEnd').value || '06:00';
+  S.settings.maxRep = +$('setMaxRep').value;
+  save(); renderHome(); renderQuietPill(); toast('บันทึกการตั้งค่าแล้ว ✓');
+});
+$('resetBtn').addEventListener('click', () => {
+  if (confirm('รีเซ็ตข้อมูลสาธิตทั้งหมด?')) { localStorage.removeItem(STORE_KEY); location.reload(); }
+});
+
+/* ---------- รายงาน ---------- */
+function drawBarChart(canvasId, values, labels, color) {
   const cv = $(canvasId), ctx = cv.getContext('2d');
   const W = cv.width, H = cv.height, padL = 10, padB = 40, padT = 26;
   ctx.clearRect(0, 0, W, H);
-  const max = Math.max(...values) * 1.15 || 1;
+  const max = Math.max.apply(null, values) * 1.15 || 1;
   const bw = (W - padL * 2) / values.length;
   ctx.font = '20px Prompt, sans-serif';
   values.forEach((v, i) => {
     const h = (v / max) * (H - padB - padT);
     const x = padL + i * bw + bw * 0.18, y = H - padB - h, w = bw * 0.64;
     ctx.fillStyle = i === values.length - 1 ? color : color + '88';
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, 8);
-    ctx.fill();
-    ctx.fillStyle = '#5a6b7d';
-    ctx.textAlign = 'center';
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill();
+    ctx.fillStyle = '#5a6b7d'; ctx.textAlign = 'center';
     ctx.fillText(labels[i], x + w / 2, H - 12);
     ctx.fillStyle = '#16386e';
     ctx.fillText(v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v, x + w / 2, y - 8);
   });
 }
 function renderReport() {
-  const days = S.week.map(d => d.day);
-  drawBarChart('chartSteps', S.week.map(d => d.steps), days, '#2f6fe0');
-  drawBarChart('chartSleep', S.week.map(d => d.sleep), days, '#14a9d5');
-
-  const medPct = Math.round(S.week.reduce((s, d) => s + d.medsTaken / d.medsTotal, 0) / S.week.length * 100);
+  drawBarChart('chartSteps', S.week.map(d => d.steps), S.week.map(d => d.day), '#2f6fe0');
+  drawBarChart('chartSleep', S.week.map(d => d.sleep), S.week.map(d => d.day), '#14a9d5');
+  const rtPct = Math.round(S.week.reduce((s, d) => s + (d.routinesTotal ? d.routinesDone / d.routinesTotal : 1), 0) / S.week.length * 100);
   const avgSteps = Math.round(S.week.reduce((s, d) => s + d.steps, 0) / S.week.length);
   const avgSleep = (S.week.reduce((s, d) => s + d.sleep, 0) / S.week.length).toFixed(1);
   const falls = S.week.reduce((s, d) => s + d.falls, 0);
+  const doneToday = S.routines.filter(r => routineState(r) === 'done').length;
   $('reportSummary').innerHTML =
-    '<div class="card rs-row"><span>💊</span><span class="rs-lbl">อัตราการกินยาตามเวลา</span><b>' + medPct + '%</b></div>' +
+    '<div class="card rs-row"><span>✅</span><span class="rs-lbl">กิจวัตรวันนี้ยืนยันแล้ว</span><b>' + doneToday + '/' + S.routines.length + ' รายการ</b></div>' +
+    '<div class="card rs-row"><span>📋</span><span class="rs-lbl">อัตรายืนยันกิจวัตรทั้งสัปดาห์</span><b>' + rtPct + '%</b></div>' +
     '<div class="card rs-row"><span>🚶</span><span class="rs-lbl">ก้าวเดินเฉลี่ยต่อวัน</span><b>' + avgSteps.toLocaleString() + ' ก้าว</b></div>' +
     '<div class="card rs-row"><span>🛏</span><span class="rs-lbl">การนอนเฉลี่ยต่อคืน</span><b>' + avgSleep + ' ชม.</b></div>' +
-    '<div class="card rs-row"><span>' + (falls ? '🚨' : '✅') + '</span><span class="rs-lbl">การล้มในสัปดาห์นี้</span><b style="color:' + (falls ? 'var(--red)' : 'var(--green)') + '">' + falls + ' ครั้ง</b></div>';
+    '<div class="card rs-row"><span>' + (falls ? '🚨' : '✅') + '</span><span class="rs-lbl">เหตุสงสัยการล้มสัปดาห์นี้</span><b style="color:' +
+    (falls ? 'var(--red)' : 'var(--green)') + '">' + falls + ' ครั้ง</b></div>';
 }
 
-/* ---------- settings ---------- */
-function renderSettings() {
-  $('setName').value = S.settings.name;
-  $('setPhone1').value = S.settings.phone1;
-  $('setPhone2').value = S.settings.phone2;
-  $('setHospital').value = S.settings.hospital;
-}
-$('saveSettingsBtn').addEventListener('click', () => {
-  S.settings.name = $('setName').value.trim() || 'ผู้สูงอายุ';
-  S.settings.phone1 = $('setPhone1').value.trim();
-  S.settings.phone2 = $('setPhone2').value.trim();
-  S.settings.hospital = $('setHospital').value.trim();
-  save(); renderHome(); toast('บันทึกการตั้งค่าแล้ว ✓');
-});
-$('resetBtn').addEventListener('click', () => {
-  if (confirm('รีเซ็ตข้อมูลสาธิตทั้งหมด?')) {
-    localStorage.removeItem(STORE_KEY); location.reload();
-  }
-});
-
-/* ---------- SOS ---------- */
-$('sosBtn').addEventListener('click', () => {
-  $('sosModal').classList.add('show');
-  setStatus('alert', 'มีการกดปุ่มฉุกเฉิน SOS');
-  addAlert('🆘', 'alert', 'กดปุ่มฉุกเฉิน SOS!', 'กำลังแจ้ง ' + (S.settings.phone1 || 'ครอบครัว') + ' และศูนย์ช่วยเหลือ');
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-});
-$('sosCancelBtn').addEventListener('click', () => {
-  $('sosModal').classList.remove('show');
-  setStatus('ok', 'ยกเลิกการแจ้งเหตุแล้ว — ทุกอย่างปกติ');
-  addAlert('✅', 'ok', 'ยกเลิก SOS', 'ผู้ใช้ยืนยันว่าเป็นการกดผิด');
-});
-
-/* ---------- เครื่องจำลองเหตุการณ์ (Demo Simulator) ---------- */
-const SIM_EVENTS = [
-  { icon: '🚶', cls: 'ok', title: 'ตรวจพบการเคลื่อนไหว', detail: 'ห้องนั่งเล่น — กิจวัตรปกติ', st: 'ok' },
-  { icon: '🚪', cls: 'info', title: 'เปิดประตูหน้าบ้าน', detail: 'เวลาปกติของการออกไปเดินเล่น', st: 'ok' },
-  { icon: '⚠️', cls: 'warn', title: 'ไม่พบการเคลื่อนไหว 2 ชม.', detail: 'ห้องนอน — อาจกำลังพักผ่อน ควรโทรตรวจสอบ', st: 'warn' },
-  { icon: '💊', cls: 'warn', title: 'ยังไม่ได้กินยาเย็น', detail: 'เลยเวลามา 45 นาที ระบบเตือนด้วยเสียงแล้ว 2 ครั้ง', st: 'warn' },
-  { icon: '🚨', cls: 'alert', title: 'ตรวจพบการล้ม!', detail: 'ห้องน้ำ — mmWave ตรวจพบการล้มกระแทก กำลังโทรแจ้งครอบครัว', st: 'alert', fall: true }
-];
-let simIdx = 0;
-$('simulateBtn').addEventListener('click', () => {
-  const ev = SIM_EVENTS[simIdx % SIM_EVENTS.length]; simIdx++;
-  addAlert(ev.icon, ev.cls, ev.title, ev.detail);
-  setStatus(ev.st, ev.title);
-  if (ev.fall) { todayEntry().falls++; save(); if (navigator.vibrate) navigator.vibrate([400, 150, 400]); }
-  if (ev.st === 'ok') S.lastMovement = Date.now();
-  toast('จำลอง: ' + ev.title);
-  renderHome();
-});
-
-/* ---------- เซนเซอร์เสมือน: เพิ่มก้าวเดินเรื่อย ๆ ---------- */
+/* ---------- เซนเซอร์เสมือน: คนย้ายห้อง + ก้าวเดิน ---------- */
 setInterval(() => {
-  if (S.status === 'ok') {
-    todayEntry().steps += Math.floor(Math.random() * 6);
-    S.lastMovement = Date.now();
-    save(); renderHome();
+  if (S.status !== 'alert' && S.members.length && S.rooms.length) {
+    if (Math.random() < 0.5) {
+      const m = S.members[Math.floor(Math.random() * S.members.length)];
+      const rm = S.rooms[Math.floor(Math.random() * S.rooms.length)];
+      S.presence[m.id] = { room: rm.id, since: Date.now() };
+      S.lastMovement = Date.now();
+    }
+    todayWeek().steps += Math.floor(Math.random() * 8);
+    save();
+    if ($('page-map').classList.contains('active')) renderMap();
+    renderHome();
   }
-}, 8000);
+}, 25000);
+
+/* เครื่องยนต์หลัก: กิจวัตร + ห้องน้ำ + โหมดเงียบ ทุก 20 วิ */
+setInterval(() => { tickRoutines(false); checkBathroom(false); renderQuietPill(); }, 20000);
 
 /* ---------- init ---------- */
-renderHome(); renderMeds(); renderAlerts(); renderBadge(); renderHomeFeed(); renderSettings();
+tickRoutines(true);        /* ตั้ง lastState โดยไม่สร้างเหตุการณ์ย้อนหลัง */
+checkBathroom(true);
+renderMemberSelect(); renderMembers(); renderRoutines(); renderMap();
+renderHome(); renderEvents(); renderHomeFeed(); renderBadges(); renderSettings(); renderQuietPill();
 setStatus(S.status || 'ok');
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
